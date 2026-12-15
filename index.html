@@ -104,7 +104,7 @@ ul.rules{padding-left:18px;margin:0 0 10px}ul.rules li{margin:5px 0}
 @media(max-width:650px){#app{display:flex;max-width:540px;gap:4px;padding:5px}#board{min-height:120px;flex:1}#ops{flex:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:4px}#ops .ops-panel{padding:5px}#ops .ops-panel:first-child{grid-column:1/-1;display:flex;align-items:center;gap:7px}#ops .ops-panel:first-child h3{white-space:nowrap}#threats{display:flex;gap:4px;overflow:auto;flex:1}#threats .threat{flex:none;margin:0;max-width:180px;gap:6px}#threats p{white-space:nowrap}#power{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.pc{display:grid;grid-template-columns:29px 1fr 29px;align-items:stretch}.pc button{height:auto;min-height:44px}.pc button:first-child{grid-column:3;grid-row:1}.pc button:last-child{grid-column:1;grid-row:1}.pcm{grid-column:2;grid-row:1;padding:3px 0}.pcn{font-size:10px}.roomstatus{font-size:9px}.ops-btns button{min-height:35px;font-size:11px}#tip{font-size:11px}#ops h3{font-size:13px}.day-track{margin-top:3px}.chip{height:38px}#meters{font-size:11px}.hb{min-height:36px}#stat{font-size:13px}#ops .small{font-size:10px}}
 @media(max-width:390px){.pc{grid-template-columns:22px 1fr 22px}.pcn{font-size:9px}.roomstatus{font-size:8px}.ops-btns button{font-size:10px}}
 @media(max-width:650px){.pc{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.pc .pcm{grid-column:1/-1;grid-row:1;min-height:34px}.pc button:first-child{grid-column:2;grid-row:2}.pc button:last-child{grid-column:1;grid-row:2}.pc button{min-height:34px}.pcn{font-size:11px}.roomstatus{font-size:10px}.pc .pips{height:6px}.pip{height:6px}#threats .threat{min-height:32px}}
-</style>
+@media(max-width:650px){#ops .expansion-controls{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:5px}.expansion-controls h3{font-size:13px}.expansion-controls .ops-btns{flex:1}.expansion-controls p{width:100%;margin:0}.pc button{min-height:44px}.roomstatus{font-size:11px}.chip{min-height:44px}} .expansion-shop{border-top:1px solid #633343;padding-top:8px}.expansion-controls .hb{min-height:36px;font-size:12px}</style>
 </head>
 <body>
 <div id="app">
@@ -369,9 +369,9 @@ const usable=k=>S.organs[k].lvl-broken(k);
 const freeATP=()=>S.atp-KEYS.reduce((a,k)=>a+S.organs[k].pow,0);
 const crewAt=k=>S.crew.filter(c=>c.loc===k&&!c.dest);
 const bugsAt=k=>S.bugs.filter(b=>b.loc===k);
-const ep=k=>{const p=S.organs[k].pow;return p<=0?0:p+(crewAt(k).length&&!bugsAt(k).length?.5:0);};
-const dmgMul=k=>1/(1+.35*ep(k));
-const travelTime=()=>4/(.5+ep('heart')*.5);
+const ep=k=>{const p=S.organs[k].pow;return p<=0?0:p+(crewAt(k).length&&!bugsAt(k).length?.5:0)+(S.perks?.[k]==='output'?.65:0);};
+const dmgMul=k=>(S.perks?.[k]==='armor'?.78:1)/(1+.35*ep(k));
+const travelTime=()=>4/(.5+ep('heart')*.5)*(S.perks?.heart==='swift'?.65:1);
 
 function log(m){S.toast=m;S.toastT=3;}
 function fx(k,txt,col,kind){const [x,y]=CEN[k];S.fx.push({x:x+rnd(-6,6),y,txt,col,kind,life:1.1,max:1.1});}
@@ -385,8 +385,8 @@ function drain(a,cause){S.vit-=a;if(a>0)S.cause=cause;}
 // generators queue telegraphed threats; tox/o2 land immediately
 function fire(g){
  const m=g.msgs?pick(g.msgs):'';
- if(g.type==='bug'){const room=pick(g.rooms);S.pend.push({kind:'bug',room,bug:g.bug,skin:g.skin,n:g.n||2,t:3,tmax:3});log(`⚠ ${BUGS[g.bug].n} incoming → ${ORG[room].n} in 3s`);}
- else if(g.type==='hit'){const room=pick(g.rooms);S.pend.push({kind:'hit',room,msg:m,dmg:g.dmg||1.2,noDodge:g.noDodge,t:3.5,tmax:3.5});log(`⚠ Incoming: ${m} → ${ORG[room].n}`);}
+ if(g.type==='bug'){const room=pick(g.rooms);S.pend.push({kind:'bug',room,bug:g.bug,skin:g.skin,n:g.n||2,t:warningTime(3),tmax:warningTime(3)});log(`⚠ ${BUGS[g.bug].n} incoming → ${ORG[room].n} in 3s`);}
+ else if(g.type==='hit'){const room=pick(g.rooms);S.pend.push({kind:'hit',room,msg:m,dmg:g.dmg||1.2,noDodge:g.noDodge,t:warningTime(3.5),tmax:warningTime(3.5)});log(`⚠ Incoming: ${m} → ${ORG[room].n}`);}
  else if(g.type==='tox'){S.tox=Math.min(100,S.tox+g.amt);log(`☠️ ${m} (+${g.amt} toxins)`);fx('liver',`+${g.amt} TOX`,'#c2ff3b');}
  else if(g.type==='o2'){S.o2=Math.max(0,S.o2-g.amt);log(`💨 ${m} (−${g.amt} O₂)`);fx('lungs',`−${g.amt} O₂`,'#6ad1ff');}
 }
@@ -394,14 +394,14 @@ function resolve(p){
  if(p.kind==='bug'){if(p.skin&&Math.random()<Math.min(.75,ep('skin')*.15)){log('Skin sealed the cut. Germ blocked!');fx('skin','BLOCKED','#ffd54a');return;}for(let i=0;i<p.n;i++)if(bugsAt(p.room).length<5)spawnBug(p.bug,p.room,i>0);return;}
  if(!p.noDodge&&Math.random()<ep('brain')*.07){log(`Brain reflex! Gary dodged: "${p.msg}"`);fx(p.room,'DODGED','#7fd4ff');return;}
  const d=p.dmg*dmgMul(p.room)*(1-Math.min(.5,ep('muscle')*.08));
- hurt(p.room,d);drain(1.2*d,'trauma');S.organs[p.room].flash=.35;S.shake=.3;
+ if(S.organs[p.room].pow>=3&&d<=.65){S.blocks=(S.blocks||0)+1;S.nutr+=1;fx(p.room,'PERFECT GUARD','#ffd54a');} hurt(p.room,d);drain(1.2*d,'trauma');S.organs[p.room].flash=.35;S.shake=.3;
  fx(p.room,`−${f1(d)}`,'#ff4d5e','pow');
  log(`💥 ${p.msg}! ${ORG[p.room].n} −${f1(d)} bar${S.organs[p.room].pow?` (power cut it by ${Math.round((1-dmgMul(p.room))*100)}%)`:''}`);
 }
 
 function tick(dt){
  if(S.phase!=='crisis'||S.paused||S.modal||S.over)return;
- const C=S.crisis;S.t+=dt;S.clock+=dt;
+ const C=S.crisis;S.t+=dt;S.clock+=dt; for(const c of S.crew)c.cd=Math.max(0,(c.cd||0)-dt);
  if(S.surgeLeft>0){S.surgeLeft-=dt;if(S.surgeLeft<=0){S.atp-=2;while(freeATP()<0){const k=[...KEYS].reverse().find(k=>S.organs[k].pow>(k==='heart'?1:0));if(!k)break;setPow(k,-1);}log('⚡ Surge expired.');}}
  if(S.t<C.dur)for(const g of C.gens){g.next-=dt;if(g.next<=0){g.next=g.every*rnd(.85,1.15);fire(g);}}
  else if(!S.fever&&S.bugs.length){S.fever=1;log('🌡️ Fever kicks in! Germs are weakening.');}
@@ -412,7 +412,7 @@ function tick(dt){
  if(S.tox>50){const f=(S.tox-50)/50;hurt('liver',(.04*f+.01)*dmgMul('liver')*dt);hurt('brain',.025*f*dt);drain(.25*f*dt,'toxins');}
  if(S.organs.heart.pow<=0)drain(.8*dt,'arrest');
  if(usable('brain')<=0)drain(.6*dt,'brain');
- S.nf+=ep('gut')*.2*dt;while(S.nf>=1){S.nf--;S.nutr++;S.dayNutr++;fx('gut','+1','#ffd54a');}
+ S.nf+=ep('gut')*.2*dt*(S.relics?.includes('probiotic')?1.35:1);while(S.nf>=1){S.nf--;S.nutr++;S.dayNutr++;fx('gut','+1','#ffd54a');}
  const ip=ep('immune'),born=[];
  for(const b of S.bugs){const T=BUGS[b.k];
   b.hp-=(ip*.8+ep(b.loc)*1+(S.fever?2.5:0))*dt;
@@ -432,7 +432,7 @@ function tick(dt){
  for(const c of S.crew)if(c.dest){c.mv+=dt;if(c.mv>=travel){c.loc=c.dest;c.dest=null;c.mv=0;}}
  S.bugs=S.bugs.filter(b=>{if(b.hp<=0){S.kills++;fx(b.loc,'SPLAT','#9cff6a','pow');log(`✅ ${BUGS[b.k].n} destroyed in the ${ORG[b.loc].n}.`);return false;}return true;});
  S.crew=S.crew.filter(c=>{if(c.hp<=0){S.lost++;log(`💀 ${c.name} the ${CELLS[c.k].n} died heroically in the ${ORG[c.loc].n}.`);if(S.sel===c.id)S.sel=null;return false;}return true;});
- if(S.vit<=0){S.vit=0;gameOver();return;}
+ if(S.vit<=0){if(S.relics?.includes('secondwind')&&!S.secondUsed){S.secondUsed=true;S.vit=6;S.paused=true;log('SECOND WIND! Gary refuses to die.');}else{S.vit=0;gameOver();return;}}
  if(S.t>=C.dur&&!S.bugs.length&&!S.pend.length)night();
 }
 
@@ -615,7 +615,7 @@ function intro(){
  <ul class="rules"><li><b>Organs are your ship's rooms.</b> Use the + / − power bars at the bottom to route ATP. You never have enough to power everything, so juggle.</li>
  <li><b>Power is defense.</b> A powered organ takes less damage and attacks germs inside it. Yellow veins show where your ATP is flowing.</li>
  <li><b>Threats are telegraphed.</b> A red target with a countdown means a hit is about to land there. Green means germs are about to break in. Shift power or move cells before it lands.</li>
- <li><b>Emergency kit:</b> once per crisis, surge gives 2 temporary ATP for 8 seconds; patch repairs one bar of the selected organ. Tap a threat to inspect or send your selected cell.</li><li><b>Cells are your crew.</b> Tap a cell (on Gary or in the roster), then tap an organ. They fight germs first, then repair. A staffed organ works 50% better.</li>
+ <li><b>Emergency kit:</b> once per crisis, surge gives 2 temporary ATP for 8 seconds; patch repairs one bar of the selected organ. Tap a threat to inspect or send your selected cell.</li><li><b>Cells are your crew.</b> Tap a cell (on Gary or in the roster), then tap an organ. They fight germs first, then repair. A staffed, uncontested powered organ gains 0.5 effective power.</li>
  <li>Watch <b>❤ Vitality</b>, <b>O₂</b> (lungs) and <b>☠ Toxins</b> (liver). An unpowered heart is cardiac arrest. Crises start paused so you can set up.</li></ul>
  <div class="legend"><span>${mini('macro')}Macrophage</span><span>${mini('platelet')}Platelet</span><span>${mini('tcell','fight')}T-Cell</span><span>${mini('stem')}Stem cell</span><span>${gmini('bact')}Bacteria</span><span>${gmini('virus')}Virus</span><span>${gmini('parasite')}Parasite</span></div>
  <button class="choice go" data-act="start">Wake Gary up ▶</button>`);
@@ -711,7 +711,88 @@ function loop(ts){
   render();}
  requestAnimationFrame(loop);
 }
-buildBoard();newGame();requestAnimationFrame(loop);
+
+/* Tactical expansion: data and UI layered over the original simulation. */
+const SAVEKEY='gary-run-v3', METAKEY='gary-record-v3';
+const readStore=(k,fallback)=>{try{return JSON.parse(localStorage.getItem(k))||fallback;}catch{return fallback;}};
+const writeStore=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+let record=readStore(METAKEY,{runs:0,wins:0,best:0,blocks:0,discoveries:[],achievements:[]});
+const VARIANTS={
+ classic:{name:'Classic Gary',desc:'Balanced organs. Questionable judgment.'},
+ gym:{name:'Gym Bro Gary',desc:'Stronger heart and muscles, weaker liver.'},
+ office:{name:'Corporate Gary',desc:'Stronger brain, fragile lungs and heart.'},
+ foodie:{name:'Foodie Gary',desc:'Powerful gut, extra starting nutrients.'},
+ crisis:{name:'Midlife Crisis Gary',desc:'Less starting vitality, more ATP. Requires a win.'}
+};
+const RELICS={
+ mito:{name:'Spare Mitochondria',desc:'+1 ATP capacity',apply:()=>S.atp++},
+ probiotic:{name:'Suspicious Probiotics',desc:'+35% digestion',apply:()=>{}},
+ reflex:{name:'Dad Reflexes',desc:'+1.5 seconds to threat warnings',apply:()=>{}},
+ secondwind:{name:'Second Wind',desc:'Prevent death once; return to 6 vitality',apply:()=>{}},
+ knees:{name:'Titanium Kneecaps',desc:'Upgrade muscles by one level',apply:()=>S.organs.muscle.lvl=Math.min(MAXLVL,S.organs.muscle.lvl+1)},
+ snack:{name:'Emergency Snack Stash',desc:'+20 nutrients',apply:()=>S.nutr+=20},
+ vitamins:{name:'Questionable Multivitamin',desc:'+8 vitality',apply:()=>S.vit=Math.min(S.vmax,S.vit+8)},
+ antibody:{name:'Immune System Grudge',desc:'Upgrade spleen by one level',apply:()=>S.organs.immune.lvl=Math.min(MAXLVL,S.organs.immune.lvl+1)}
+};
+const ABILITIES={macro:['Devour',14],platelet:['Emergency Seal',18],tcell:['Execution',14],stem:['Regeneration',20]};
+function warningTime(t){return t+(S.relics?.includes('reflex')?1.5:0)+(S.perks?.brain==='foresight'?1:0);}
+function saveRun(){if(!S||S.over||!['crisis','night'].includes(S.phase))return;writeStore(SAVEKEY,{...S,ev:S.ev?.id,route:[],modal:false,fx:[],pos:{},toast:'',toastT:0});}
+function clearRun(){try{localStorage.removeItem(SAVEKEY);}catch{}}
+function endRecord(won){record.runs++;record.wins+=Number(won);record.best=Math.max(record.best,S.day);record.blocks+=(S.blocks||0);record.discoveries=[...new Set([...record.discoveries,...S.used])];if(won&&!record.achievements.includes('Against All Odds'))record.achievements.push('Against All Odds');if(won&&S.lost===0&&!record.achievements.includes('Employee of the Month'))record.achievements.push('Employee of the Month');if(won&&S.crew.length===1&&!record.achievements.includes('The Last Brain Cell'))record.achievements.push('The Last Brain Cell');writeStore(METAKEY,record);clearRun();}
+function menu(){
+ const saved=readStore(SAVEKEY,null);
+ openModal('<h2>Fatally Terrible Lifestyle</h2><p>Ten days. One Gary. A lifetime of bad decisions.</p>'+
+ '<p class="dim">Runs '+record.runs+' · Wins '+record.wins+' · Best day '+record.best+' · Perfect guards '+record.blocks+'</p>'+
+ (saved?'<button class="choice go" data-act="resume">Resume Gary · Day '+saved.day+'</button>':'')+
+ Object.entries(VARIANTS).map(([k,v])=>'<button class="choice" data-act="variant" data-arg="'+k+'" '+(k==='crisis'&&!record.wins?'disabled':'')+'><span><b>'+v.name+'</b><small style="display:block;color:var(--dim)">'+v.desc+'</small></span></button>').join('')+
+ '<button class="choice" data-act="instructions">How to play</button><p class="dim">Achievements: '+(record.achievements.join(' · ')||'None yet')+'</p>');
+}
+ACT.instructions=()=>intro();
+ACT.resume=()=>{const v=readStore(SAVEKEY,null);if(!v||!['crisis','night'].includes(v.phase))return;S=v;S.ev=[...EVENTS,BOSS].find(e=>e.id===v.ev);S.paused=true;S.sel=null;S.selOrg=null;S.speed=1;closeModal();if(S.phase==='night')shop();};
+ACT.variant=k=>{if(!VARIANTS[k]||(k==='crisis'&&!record.wins))return;clearRun();originalNew(false);S.variant=k;S.perks={};S.relics=[];S.blocks=0;S.autoPause=true;
+ const up=(o,n)=>S.organs[o].lvl=Math.max(S.organs[o].pow,Math.min(MAXLVL,S.organs[o].lvl+n));
+ if(k==='gym'){up('heart',1);up('muscle',2);up('liver',-1);}
+ if(k==='office'){up('brain',2);up('lungs',-1);up('heart',-1);}
+ if(k==='foodie'){up('gut',2);S.nutr+=10;}
+ if(k==='crisis'){S.vit=21;S.atp+=2;}
+ startDay();
+};
+const originalNew=newGame;
+const originalStart=ACT.start;ACT.start=()=>{clearRun();S.variant='classic';S.perks={};S.relics=[];S.blocks=0;S.autoPause=true;originalStart();};
+ACT.restart=()=>{originalNew(false);menu();};
+const originalOver=gameOver;gameOver=function(){endRecord(false);originalOver();};
+const originalWin=win;win=function(){endRecord(true);originalWin();};
+const originalBegin=ACT.begin;ACT.begin=()=>{originalBegin();S.crew.forEach(c=>c.cd=0);saveRun();};
+const originalNight=night;night=function(){originalNight();if(S.over)return;if([3,6,9].includes(S.day)&&S.rewardDay!==S.day){S.rewardDay=S.day;const avail=Object.keys(RELICS).filter(k=>!S.relics?.includes(k));S.reward=[];while(avail.length&&S.reward.length<3)S.reward.push(avail.splice(Math.floor(Math.random()*avail.length),1)[0]);}shop();saveRun();};
+const originalShop=shop;
+shop=function(keep){originalShop(keep);const section=document.createElement('div');section.className='expansion-shop';
+ const pending=S.reward||[];
+ section.innerHTML=(pending.length?'<h3>Choose a bonus</h3>'+pending.map(k=>'<button class="choice" data-act="relic" data-arg="'+k+'"><span><b>'+RELICS[k].name+'</b><small style="display:block;color:var(--dim)">'+RELICS[k].desc+'</small></span></button>').join(''):'')+
+ '<h3>Organ specialization</h3>'+KEYS.filter(k=>S.organs[k].lvl>=3&&!S.perks?.[k]).map(k=>'<p>'+ORG[k].n+' · choose one free specialization</p><button class="choice" data-act="perk" data-arg="'+k+':output">Overdrive · +0.65 effective power</button><button class="choice" data-act="perk" data-arg="'+k+':'+(k==='heart'?'swift':k==='brain'?'foresight':'armor')+'">'+(k==='heart'?'Turbo Circulation · faster cells':k==='brain'?'Foresight · +1s warning':'Reinforced tissue · 22% less incoming organ damage')+'</button>').join('')+
+ '<p class="dim">Passives: '+((S.relics||[]).map(k=>RELICS[k].name).join(' · ')||'None')+'</p>';
+ const wake=mc.querySelector('[data-act="wake"]');wake.before(section);wake.disabled=Boolean(pending.length);
+};
+ACT.relic=k=>{if(!S.reward?.includes(k))return;S.relics=S.relics||[];S.relics.push(k);RELICS[k].apply();S.reward=[];shop(true);saveRun();};
+ACT.perk=id=>{const [k,p]=id.split(':');if(!KEYS.includes(k)||S.organs[k].lvl<3||S.perks?.[k])return;S.perks=S.perks||{};S.perks[k]=p;shop(true);saveRun();};
+const originalBuy=ACT.buy;ACT.buy=id=>{originalBuy(id);saveRun();};
+const originalFire=fire;fire=function(g){originalFire(g);if(S.autoPause&&S.speed===1&&(g.type==='hit'||g.type==='bug')&&S.vit<=8)S.paused=true;};
+const hud=document.createElement('div');hud.className='ops-panel expansion-controls';hud.innerHTML='<h3>Cell tactics</h3><div class="ops-btns"><button id="abilityBtn">Select a cell</button><button id="autoBtn">Critical pause: ON</button></div><p id="buildInfo"></p>';$('#ops').append(hud);
+$('#abilityBtn').addEventListener('click',()=>{const c=S.crew.find(x=>x.id===S.sel);if(!c||c.dest||c.cd>0||S.phase!=='crisis'||S.modal||S.over)return;const bs=bugsAt(c.loc).sort((a,b)=>a.hp-b.hp);let used=false;
+ if(c.k==='macro'&&bs.length&&bs[0].hp<=35){bs[0].hp=0;used=true;}
+ if(c.k==='tcell'&&bs.length){bs[0].hp-=45;used=true;}
+ if(c.k==='platelet'&&S.organs[c.loc].hurt>0){repair(c.loc,1.5);used=true;}
+ if(c.k==='stem'&&(crewAt(c.loc).some(x=>x.hp<CELLS[x.k].hp)||S.organs[c.loc].hurt>0)){crewAt(c.loc).forEach(x=>x.hp=Math.min(CELLS[x.k].hp,x.hp+25));repair(c.loc,.5);used=true;}
+ if(used){c.cd=ABILITIES[c.k][1];fx(c.loc,ABILITIES[c.k][0].toUpperCase(),'#ffd54a');log(c.name+' used '+ABILITIES[c.k][0]+'!');tone(520,.13);}else log('No valid target for '+ABILITIES[c.k][0]+'.');
+});
+$('#autoBtn').addEventListener('click',()=>{S.autoPause=!S.autoPause;saveRun();});
+let audioCtx;let muted=readStore('gary-muted',false);
+function tone(hz,d){if(muted||!audioCtx)return;try{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='triangle';o.frequency.setValueAtTime(hz,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(hz*.65,audioCtx.currentTime+d);g.gain.setValueAtTime(.06,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);}catch{}}
+document.addEventListener('pointerdown',()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}},{once:false});
+const soundBtn=document.createElement('button');soundBtn.textContent=muted?'Sound OFF':'Sound ON';soundBtn.className='hb';soundBtn.onclick=()=>{muted=!muted;writeStore('gary-muted',muted);soundBtn.textContent=muted?'Sound OFF':'Sound ON';};hud.append(soundBtn);
+const originalResolve=resolve;resolve=function(p){originalResolve(p);tone(p.kind==='bug'?180:90,.17);};
+const originalRender=render;render=function(){originalRender();const c=S.crew.find(x=>x.id===S.sel);const a=$('#abilityBtn');a.textContent=c?ABILITIES[c.k][0]+(c.cd>0?' '+Math.ceil(c.cd)+'s':''):'Select a cell';a.disabled=!c||!!c.dest||c.cd>0||S.phase!=='crisis'||S.over||S.modal;$('#autoBtn').textContent='Critical pause: '+(S.autoPause?'ON':'OFF');setH($('#buildInfo'),(VARIANTS[S.variant]?.name||'Classic Gary')+' · '+(S.blocks||0)+' perfect guards · '+(S.relics?.length||0)+' passives');};
+setInterval(saveRun,3000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&S?.phase==='crisis'){S.paused=true;saveRun();}});window.addEventListener('pagehide',saveRun);
+buildBoard();originalNew(false);menu();requestAnimationFrame(loop);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
