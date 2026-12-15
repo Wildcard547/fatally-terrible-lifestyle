@@ -22,7 +22,7 @@ A comedic tactical roguelite: the player is Gary's internal crew, not Gary. Pres
 | Bug | Fix |
 |---|---|
 | How to play had no way back. Its only button started a Classic run and deleted the saved one | Back button, and starting over a save now asks first |
-| Critical pause did nothing at 2x and 3x | Works at every speed and says why it paused. **This is the one behavior change; please confirm it's what you wanted** |
+| Critical pause did nothing at 2x and 3x | Works at every speed and says why it paused. **The one behavior change. Matt confirmed it: critical pause must work at every speed, so don't limit it to 1x again** |
 | "No valid target" never appeared, because the selected-cell tip covered it | Separate message area. The skill button also shows why it can't be used |
 | The +10 wings bonus was paid but never shown | Listed in the outcome |
 | Threat buttons were rebuilt every second, so a tap during a tick was lost | Threat cards and cell chips keep the same element for life |
