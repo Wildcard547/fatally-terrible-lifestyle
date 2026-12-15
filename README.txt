@@ -30,8 +30,9 @@ CONTROLS
   Surge            +2 ATP for 8 seconds, once per crisis. When it ends, excess power
                    comes out of lower-priority organs first.
   Patch            Repairs one bar of the organ you tapped, once per crisis
-  Threat cards     Tap one to inspect that organ, or to send the selected cell there.
-                   A gold card means you are set up for a perfect guard.
+  Organ cards      Beside Gary. Each says what its organ needs. Tap one to pick that
+                   organ, or to send the selected cell there. Gold means a perfect
+                   guard is set up.
   Menu button      Sound, critical pause, how to play, save and quit
 
   Keyboard: Space pause, 1-8 pick an organ, + and - change its power, C next cell,

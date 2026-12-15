@@ -24,10 +24,15 @@ He couldn't tell where germs were going, didn't know whether a red bar could be 
 | Time between germ splits | 1x | 1.3x |
 
 **Readability changes**
+- Second note from Matt: organ names and Gary were still too small, which caused mis-taps and left people unsure where to spend resources. Organ names were about 5px tall on an iPhone.
+- **Organ cards** now sit beside Gary, two by his head and two by his legs on each side, each joined to its organ by a line. Each shows the name (13px or larger), the state, and what would help: `add power`, `send a cell`, `guarded`, `cell ready`. The whole card is a tap target. They replace the threat cards and the map labels. `organNeed()` holds the logic.
+- With a cell selected, every calm card becomes a destination and shows the travel time.
+- The view is cropped closer to Gary. Taps that just miss an organ go to the nearest one.
+- Pop-up messages are limited to things you can't already see on the board. The rest go to the desktop event list: use `say()` for pop-ups, `log()` for the list.
 - Germs walk their whole route into the body along a green trail. Hits fly in along a red arrow.
-- The whole target organ lights up, with a large countdown on it. Map labels and countdowns grow when Gary is drawn small.
+- The whole target organ lights up, with a large countdown on it that grows when Gary is drawn small.
 - Each power column has a status word: `germ 4`, `hit 3`, `guard 2`, `2 germs`, `fixing`, `broken`, `hurt`.
-- Damaged organs show their bars on Gary, with a sweep while a cell repairs them. Tapping one says how long the repair will take or what's blocking it.
+- Damaged organs show broken bars and the repair time on their card.
 - Four one-time tips pause the game: first germs, first hit, first invasion, first broken bar. They never cover Gary.
 - A 1/2x speed setting.
 
@@ -53,7 +58,7 @@ He couldn't tell where germs were going, didn't know whether a red bar could be 
 | Critical pause did nothing at 2x and 3x | Works at every speed and says why it paused. **Matt confirmed it: critical pause must work at every speed, so don't limit it to 1x again** |
 | "No valid target" never appeared, because the selected-cell tip covered it | Separate message area. The skill button also shows why it can't be used |
 | The +10 wings bonus was paid but never shown | Listed in the outcome |
-| Threat buttons were rebuilt every second, so a tap during a tick was lost | Threat cards and cell chips keep the same element for life |
+| Threat buttons were rebuilt every second, so a tap during a tick was lost | Organ cards and cell chips keep the same element for life |
 | Titanium Kneecaps and Immune System Grudge were offered when that organ was already at max level | Filtered out of the offer |
 | Sound was started from `pointerdown`, which iOS doesn't accept as a tap | Started from `pointerup`, `click` or `keydown` |
 | Ability text froze on screen when used while paused | Effects age in real time |
@@ -65,7 +70,7 @@ He couldn't tell where germs were going, didn't know whether a red bar could be 
 - Phone layout rebuilt around Gary. The board is about 290px tall at 375x667 (was 120px).
 - Power is eight columns with + and - always visible, so any change is one tap. Columns show one status word each.
 - One action row: Go/Pause, Cell skill, Surge, Patch.
-- Threat cards count down next to Gary's head and show the damage the hit would do now. Cards and targets turn gold when a perfect guard is set up.
+- Cards and targets turn gold when a perfect guard is set up.
 - Reactor bar shows free ATP. Tapping + with none free explains what to do.
 - Warnings for cardiac arrest, suffocation, toxins over 50% and brain failure.
 - Night shop keeps the wallet and Wake button in view, and says why Wake is locked.
@@ -87,7 +92,7 @@ Still one file. The `originalX` override layers are merged into single functions
 ## Tests
 ```
 npm i --no-save playwright && npx playwright install chromium
-node tests/smoke.js        # 149 checks, about a minute (OLD_REF=origin/main adds the upgrade check)
+node tests/smoke.js        # 151 checks, about a minute (OLD_REF=origin/main adds the upgrade check)
 node tests/balance.js 60   # win rates and the digest
 ```
 `smoke.js` covers real taps from menu to day 2, every choice in every event, abilities, variants, bonuses, specializations, save and resume, endings, keyboard, 12 screen sizes, sound levels, offline play and the upgrade from an older version. Without `OLD_REF` it runs one check fewer. `V=1` lists every check.
