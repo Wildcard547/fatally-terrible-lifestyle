@@ -762,6 +762,7 @@ const originalStart=ACT.start;ACT.start=()=>{clearRun();S.variant='classic';S.pe
 ACT.restart=()=>{originalNew(false);menu();};
 const originalOver=gameOver;gameOver=function(){endRecord(false);originalOver();};
 const originalWin=win;win=function(){endRecord(true);originalWin();};
+const originalWake=ACT.wake;ACT.wake=()=>{saveRun();originalWake();};
 const originalBegin=ACT.begin;ACT.begin=()=>{originalBegin();S.crew.forEach(c=>c.cd=0);saveRun();};
 const originalNight=night;night=function(){originalNight();if(S.over)return;if([3,6,9].includes(S.day)&&S.rewardDay!==S.day){S.rewardDay=S.day;const avail=Object.keys(RELICS).filter(k=>!S.relics?.includes(k));S.reward=[];while(avail.length&&S.reward.length<3)S.reward.push(avail.splice(Math.floor(Math.random()*avail.length),1)[0]);}shop();saveRun();};
 const originalShop=shop;
@@ -775,6 +776,7 @@ shop=function(keep){originalShop(keep);const section=document.createElement('div
 ACT.relic=k=>{if(!S.reward?.includes(k))return;S.relics=S.relics||[];S.relics.push(k);RELICS[k].apply();S.reward=[];shop(true);saveRun();};
 ACT.perk=id=>{const [k,p]=id.split(':');if(!KEYS.includes(k)||S.organs[k].lvl<3||S.perks?.[k])return;S.perks=S.perks||{};S.perks[k]=p;shop(true);saveRun();};
 const originalBuy=ACT.buy;ACT.buy=id=>{originalBuy(id);saveRun();};
+const originalChoose=ACT.choose;ACT.choose=i=>{originalChoose(i);if(S.pending&&S.day>=4){const scale=S.day>=7?1.18:1.08;S.pending={...S.pending,gens:S.pending.gens.map(g=>({...g,every:g.every/scale}))};}if(S.ev?.id==='wings'&&+i===0){S.nutr+=10;S.toast='High-risk bonus: +10 nutrients';}};
 const originalFire=fire;fire=function(g){originalFire(g);if(S.autoPause&&S.speed===1&&(g.type==='hit'||g.type==='bug')&&S.vit<=8)S.paused=true;};
 const hud=document.createElement('div');hud.className='ops-panel expansion-controls';hud.innerHTML='<h3>Cell tactics</h3><div class="ops-btns"><button id="abilityBtn">Select a cell</button><button id="autoBtn">Critical pause: ON</button></div><p id="buildInfo"></p>';$('#ops').append(hud);
 $('#abilityBtn').addEventListener('click',()=>{const c=S.crew.find(x=>x.id===S.sel);if(!c||c.dest||c.cd>0||S.phase!=='crisis'||S.modal||S.over)return;const bs=bugsAt(c.loc).sort((a,b)=>a.hp-b.hp);let used=false;
@@ -790,7 +792,8 @@ function tone(hz,d){if(muted||!audioCtx)return;try{const o=audioCtx.createOscill
 document.addEventListener('pointerdown',()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}},{once:false});
 const soundBtn=document.createElement('button');soundBtn.textContent=muted?'Sound OFF':'Sound ON';soundBtn.className='hb';soundBtn.onclick=()=>{muted=!muted;writeStore('gary-muted',muted);soundBtn.textContent=muted?'Sound OFF':'Sound ON';};hud.append(soundBtn);
 const originalResolve=resolve;resolve=function(p){originalResolve(p);tone(p.kind==='bug'?180:90,.17);};
-const originalRender=render;render=function(){originalRender();const c=S.crew.find(x=>x.id===S.sel);const a=$('#abilityBtn');a.textContent=c?ABILITIES[c.k][0]+(c.cd>0?' '+Math.ceil(c.cd)+'s':''):'Select a cell';a.disabled=!c||!!c.dest||c.cd>0||S.phase!=='crisis'||S.over||S.modal;$('#autoBtn').textContent='Critical pause: '+(S.autoPause?'ON':'OFF');setH($('#buildInfo'),(VARIANTS[S.variant]?.name||'Classic Gary')+' · '+(S.blocks||0)+' perfect guards · '+(S.relics?.length||0)+' passives');};
+const originalTick=tick;tick=function(dt){const prior=S.organs.heart.pow;originalTick(dt);if(S.autoPause&&prior>0&&S.organs.heart.pow===0&&S.phase==='crisis')S.paused=true;};
+const originalRender=render;render=function(){originalRender();const c=S.crew.find(x=>x.id===S.sel);const a=$('#abilityBtn');a.textContent=c?ABILITIES[c.k][0]+(c.cd>0?' '+Math.ceil(c.cd)+'s':''):'Select a cell';a.disabled=!c||!!c.dest||c.cd>0||S.phase!=='crisis'||S.over||S.modal;$('#autoBtn').textContent='Critical pause: '+(S.autoPause?'ON':'OFF');setH($('#buildInfo'),(VARIANTS[S.variant]?.name||'Classic Gary')+' · '+(S.blocks||0)+' perfect guards · '+(S.relics?.length||0)+' passives · '+(S.day<=3?'Act I':S.day<=6?'Act II':S.day<=9?'Act III':'Birthday boss'));};
 setInterval(saveRun,3000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&S?.phase==='crisis'){S.paused=true;saveRun();}});window.addEventListener('pagehide',saveRun);
 buildBoard();originalNew(false);menu();requestAnimationFrame(loop);
 }
