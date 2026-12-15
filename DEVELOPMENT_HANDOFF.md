@@ -5,7 +5,35 @@ Branch: `gary-tactical-expansion`. Do not merge into `main` yet.
 ## Design intent
 A comedic tactical roguelite: the player is Gary's internal crew, not Gary. Preserve the body-board, ATP routing, cell movement, pause-and-plan combat and ten-day birthday campaign. Prioritize mastery, satisfying feedback, meaningful builds and replayability over adding content indiscriminately.
 
-## Mechanics on this branch (ChatGPT, unchanged by the Claude pass)
+## Matt's first playtest (Dec 15, 2026): treat as design direction
+> "The fun of this game is the give and take of repairing your regions over time."
+
+He couldn't tell where germs were going, didn't know whether a red bar could be fixed, and felt bombarded too quickly for it to be fun. He found the signs too small and subtle.
+
+**Cause:** cells take 2.7s to cross the body, but germs gave 3s of warning. A human-speed bot won 9% of Classic runs and met germs in time 32% of the time.
+
+**Pacing changes (these do change the rules).** All of them live in `PACE` in `index.html`:
+
+| | Before | Now |
+|---|---|---|
+| Warning before germs / hits | 3s / 3.5s | 6s / 6s |
+| Time between threats, acts I / II / III | 1x / 0.93x / 0.85x | 1.4x / 1.2x / 1x |
+| Most threats incoming at once | no limit | 2 / 2 / 3 |
+| Gap between new threats | none | at least 2s |
+| Cell repair speed | 1x | 2.5x |
+| Time between germ splits | 1x | 1.3x |
+
+**Readability changes**
+- Germs walk their whole route into the body along a green trail. Hits fly in along a red arrow.
+- The whole target organ lights up, with a large countdown on it. Map labels and countdowns grow when Gary is drawn small.
+- Each power column has a status word: `germ 4`, `hit 3`, `guard 2`, `2 germs`, `fixing`, `broken`, `hurt`.
+- Damaged organs show their bars on Gary, with a sweep while a cell repairs them. Tapping one says how long the repair will take or what's blocking it.
+- Four one-time tips pause the game: first germs, first hit, first invasion, first broken bar. They never cover Gary.
+- A 1/2x speed setting.
+
+**Please keep:** warnings must stay well above `travelTime()`, and any new threat type needs a visible route to its target. `smoke.js` checks the warning time.
+
+## Mechanics on this branch (ChatGPT; pacing since changed, see above)
 - Four active cell abilities with simulation-time cooldowns.
 - Five starting Garys. Midlife Crisis unlocks after a win.
 - One specialization per organ at level 3+.
@@ -15,14 +43,14 @@ A comedic tactical roguelite: the player is Gary's internal crew, not Gary. Pres
 
 ## Claude pass: what changed
 
-### The rules did not change, and there is a test for it
-`tests/balance.js` plays 900 seeded runs (3 bot skill levels x 5 Garys x 60 runs). The results are byte-identical before and after this pass: digest `6fcdd072b32bec70` at 60 runs per setup.
+### The first pass did not change the rules
+`tests/balance.js` plays seeded runs and prints a digest. It was identical before and after the first pass (`6fcdd072b32bec70`, bots `passive,basic,good`, 60 runs). The pacing changes above then changed it on purpose. **Current digest: `7230be157e66a98c` from `node tests/balance.js 60`.**
 
 ### Bugs fixed
 | Bug | Fix |
 |---|---|
 | How to play had no way back. Its only button started a Classic run and deleted the saved one | Back button, and starting over a save now asks first |
-| Critical pause did nothing at 2x and 3x | Works at every speed and says why it paused. **The one behavior change. Matt confirmed it: critical pause must work at every speed, so don't limit it to 1x again** |
+| Critical pause did nothing at 2x and 3x | Works at every speed and says why it paused. **Matt confirmed it: critical pause must work at every speed, so don't limit it to 1x again** |
 | "No valid target" never appeared, because the selected-cell tip covered it | Separate message area. The skill button also shows why it can't be used |
 | The +10 wings bonus was paid but never shown | Listed in the outcome |
 | Threat buttons were rebuilt every second, so a tap during a tick was lost | Threat cards and cell chips keep the same element for life |
@@ -31,11 +59,11 @@ A comedic tactical roguelite: the player is Gary's internal crew, not Gary. Pres
 | Ability text froze on screen when used while paused | Effects age in real time |
 | A damaged or older save could crash the title screen | Saves are validated, records get defaults |
 | Bottom power buttons were cut off at 375x667, and Gary was 120px tall | New layout (below) |
-| The offline copy could be older than the last version played online | The service worker stores each page it fetches. Cache is now `gary-v4` |
+| The offline copy could be older than the last version played online | The service worker stores each page it fetches. Bump the cache name in `sw.js` with every release |
 
 ### Interface
-- Phone layout rebuilt around Gary. The board is 260px tall at 375x667 (was 120px).
-- Power is eight columns with + and - always visible, so any change is one tap. Columns show germ counts and threat countdowns.
+- Phone layout rebuilt around Gary. The board is about 290px tall at 375x667 (was 120px).
+- Power is eight columns with + and - always visible, so any change is one tap. Columns show one status word each.
 - One action row: Go/Pause, Cell skill, Surge, Patch.
 - Threat cards count down next to Gary's head and show the damage the hit would do now. Cards and targets turn gold when a perfect guard is set up.
 - Reactor bar shows free ATP. Tapping + with none free explains what to do.
@@ -59,7 +87,7 @@ Still one file. The `originalX` override layers are merged into single functions
 ## Tests
 ```
 npm i --no-save playwright && npx playwright install chromium
-node tests/smoke.js        # 137 checks, about a minute (OLD_REF=origin/main adds the upgrade check)
+node tests/smoke.js        # 149 checks, about a minute (OLD_REF=origin/main adds the upgrade check)
 node tests/balance.js 60   # win rates and the digest
 ```
 `smoke.js` covers real taps from menu to day 2, every choice in every event, abilities, variants, bonuses, specializations, save and resume, endings, keyboard, 12 screen sizes, sound levels, offline play and the upgrade from an older version. Without `OLD_REF` it runs one check fewer. `V=1` lists every check.
@@ -76,19 +104,21 @@ If you change a rule on purpose, the digest will change. Record the new one here
 - Players on the current `main` release may need two or three loads to see a new version, because its old service worker serves the cached copy first.
 
 ## Balance findings for ChatGPT
-Bot win rates over 60 seeded runs each. Passive never acts. Basic moves power and shops. Good also moves cells and uses Devour and Execution, but not Surge, Patch, Seal or Regeneration.
+Bot win rates with the new pacing, 100 seeded runs each. **Human** is the one to tune against: one action every 1.5s, 1s to notice a threat, never pauses. Basic and Good react several times a second. Passive never acts.
 
-| Gary | Passive | Basic | Good |
-|---|---|---|---|
-| Classic | 0% | 50% | 92% |
-| Gym Bro | 0% | 68% | 88% |
-| Corporate | 0% | 95% | 100% |
-| Foodie | 0% | 80% | 95% |
-| Midlife Crisis | 0% | 65% | 95% |
+| Gary | Passive | Human, old pacing | Human, now | Basic | Good |
+|---|---|---|---|---|---|
+| Classic | 0% | 9% | 59% | 90% | 100% |
+| Gym Bro | 0% | 11% | 58% | 94% | 100% |
+| Corporate | 1% | 100% | 100% | 100% | 100% |
+| Foodie | 0% | 26% | 91% | 97% | 100% |
+| Midlife Crisis | 0% | 26% | 72% | 93% | 100% |
+
+Fast, experienced players may now find it easy. If so, add difficulty through decisions (event chains, the multi-phase boss), not shorter warnings. Try values without editing the game: `PACE='{"repair":2}' node tests/balance.js 100 human`.
 
 1. **Corporate Gary is too strong.** He starts with a level 4 brain, which unlocks nine brain-gated event choices from day 1. Suggest Brain +1, or a real cost.
 2. **Midlife Crisis isn't a challenge.** It's the unlockable hard mode, yet it does at least as well as Classic. +2 ATP outweighs 9 vitality. Suggest +1 ATP, or a lower maximum vitality.
-3. **Germs cause nearly every loss.** Once the bot acts, 100 of 103 losses are infection and 3 are brain failure. Toxins and oxygen almost never kill, so the liver and lungs rarely force hard decisions.
+3. **Germs cause nearly every loss.** With the new pacing, every loss by a bot that acts is infection. Toxins and oxygen almost never kill, so the liver and lungs rarely force hard decisions.
 4. **Lungs Overdrive is an automatic pick.** It is free on night 1 and lets one bar hold oxygen steady (1.65 x 1.6 = 2.64 per second against a 2.4 drain). That is a permanent free ATP. Suggest unlocking specializations at level 4, or scaling Overdrive per organ.
 5. **Perfect guard still costs health.** The organ and vitality both take damage. The name suggests a full block. Consider no vitality loss, or rename it.
 6. **Encounters can be re-rolled.** Quitting on the route screen and resuming returns to the shop and picks two new routes. Saving the event screen (already on the roadmap) fixes it.
@@ -101,4 +131,4 @@ Bot win rates over 60 seeded runs each. Passive never acts. Basic moves power an
 - Split the single file into modules. The tests above make this safer now.
 - Music.
 
-Suggested next step: balance items 1, 2 and 4, then event-screen saves.
+Suggested next step: Matt plays the new pacing, then balance items 1, 2 and 4, then event-screen saves.

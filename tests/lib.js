@@ -2,10 +2,11 @@
 const fs=require('fs'),path=require('path');
 let pw;try{pw=require('playwright');}catch{console.error('Install Playwright first: npm i -D playwright && npx playwright install');process.exit(1);}
 const ROOT=process.env.GAME_ROOT||path.join(__dirname,'..');
-const HOOK=`window.__g={get S(){return S},set S(v){S=v},get record(){return record},set record(v){record=v},ACT,EVENTS,BOSS,KEYS,ORG,CELLS,BUGS,RELICS,VARIANTS,tick:d=>tick(d),setPow,organTap,saveRun,night:()=>night(),win:()=>win(),gameOver:()=>gameOver(),fire:g=>fire(g),resolve:p=>resolve(p),ep,dmgMul,usable,broken,freeATP,travelTime,bugsAt,crewAt,menu,SFX,useAudio:c=>{AC=c;master=makeBus(c);},hitDamage,guardReady,spawnBug,addCrew,closeModal,hurt,repair,warningTime};`;
+const HOOK=`window.__g={get S(){return S},set S(v){S=v},get record(){return record},set record(v){record=v},PACE,ACT,EVENTS,BOSS,KEYS,ORG,CELLS,BUGS,RELICS,VARIANTS,tick:d=>tick(d),setPow,organTap,saveRun,night:()=>night(),win:()=>win(),gameOver:()=>gameOver(),fire:g=>fire(g),resolve:p=>resolve(p),ep,dmgMul,usable,broken,freeATP,travelTime,bugsAt,crewAt,menu,SFX,useAudio:c=>{AC=c;master=makeBus(c);},hitDamage,guardReady,spawnBug,addCrew,closeModal,hurt,repair,warningTime};`;
 const ANCHOR='buildBoard();buildHud();newGame();';
 const TYPES={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png'};
-async function serve(ctx,{hook=true,seed}={}){
+async function serve(ctx,{hook=true,seed,tips=false}={}){
+ if(!tips)await ctx.addInitScript(()=>{try{localStorage.setItem('gary-seen','{"bug":1,"hit":1,"inside":1,"broken":1}');}catch{}});
  await ctx.route('**/*',r=>{const u=new URL(r.request().url());const f=path.join(ROOT,u.pathname==='/'?'index.html':u.pathname);
   if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
   let body=fs.readFileSync(f);

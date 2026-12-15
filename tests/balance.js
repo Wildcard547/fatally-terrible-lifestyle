@@ -1,12 +1,28 @@
 // Seeded bot playthroughs. Same seed + same rules = same digest, so this doubles as a "did mechanics change?" check.
-// Usage: node tests/balance.js [runsPerCell]
+// Usage: node tests/balance.js [runsPerSetup] [skills]     PACE='{"repair":3}' overrides pacing for an experiment
 const {pw,serve}=require('./lib');const crypto=require('crypto');
-const N=+process.argv[2]||60;
+const N=+process.argv[2]||60,SKILLS=(process.argv[3]||'passive,human,basic,good').split(',');
 function play({seed,variant,skill}){
  __seed(seed);const g=__g,{KEYS}=g;g.record={runs:0,wins:1,best:0,blocks:0,discoveries:[],achievements:[]};
- g.ACT.variant(variant);let S=g.S;const trail=[];
+ g.ACT.variant(variant);let S=g.S;const trail=[],stat={bugs:0,met:0};
  const give=k=>{if(g.freeATP()<=0){const c=KEYS.filter(x=>x!==k&&S.organs[x].pow>(x==='heart'||x==='lungs'?1:0)&&!S.pend.some(p=>p.room===x)).sort((a,b)=>want(a)-want(b)||S.organs[b].pow-S.organs[a].pow)[0];if(!c)return false;g.setPow(c,-1);}const b=S.organs[k].pow;g.setPow(k,1);return S.organs[k].pow>b;};
  const want=k=>{let w={heart:3,lungs:S.o2<60?6:3,brain:1.5,immune:S.bugs.length?3:1,liver:S.tox>30?5:1.5,gut:1,muscle:.6,skin:.7}[k];if(g.bugsAt(k).length)w+=2;return w-S.organs[k].pow*.9;};
+ // A person: one action every 1.5s, needs 1s to notice a threat, never pauses.
+ const free=()=>S.crew.filter(c=>!c.dest&&!g.bugsAt(c.loc).length);
+ const go=(c,k)=>{S.sel=c.id;g.organTap(k);S.selOrg=null;};
+ const human=n=>{
+  for(const p of S.pend)if(p.kind==='bug'&&p.t<=.051){stat.bugs++;if(g.crewAt(p.room).length)stat.met++;}
+  if(n%30)return;
+  if(S.organs.heart.pow===0&&give('heart'))return;
+  if(S.o2<45&&S.organs.lungs.pow<g.usable('lungs')&&give('lungs'))return;
+  if(S.tox>45&&S.organs.liver.pow<g.usable('liver')&&give('liver'))return;
+  for(const p of [...S.pend].sort((a,b)=>a.t-b.t)){if(p.tmax-p.t<1)continue;
+   if(p.kind==='bug'&&!S.crew.some(c=>c.loc===p.room&&!c.dest||c.dest===p.room)){const c=free()[0];if(c){go(c,p.room);return;}}
+   if(S.organs[p.room].pow<Math.min(g.usable(p.room),3)&&give(p.room))return;}
+  for(const k of KEYS)if(g.bugsAt(k).length&&!S.crew.some(c=>(c.dest||c.loc)===k)){const c=free()[0];if(c){go(c,k);return;}}
+  for(const k of KEYS.slice().sort((a,b)=>S.organs[b].hurt-S.organs[a].hurt))if(S.organs[k].hurt>.4&&!g.bugsAt(k).length&&!S.crew.some(c=>(c.dest||c.loc)===k)){const c=free().find(c=>S.organs[c.loc].hurt<.1);if(c){go(c,k);return;}}
+  const b=KEYS.filter(k=>S.organs[k].pow<g.usable(k))[0];if(b&&g.freeATP()>0)g.setPow(b,1);
+ };
  let guard=0;
  while(!S.over&&guard++<400){
   if(S.phase==='event'){
@@ -19,7 +35,8 @@ function play({seed,variant,skill}){
    S.paused=false;let steps=0;
    while(S.phase==='crisis'&&!S.over&&steps++<6000){
     if(S.paused)S.paused=false;
-    if(skill!=='passive'&&steps%6===0){
+    if(skill==='human')human(steps);
+    else if(skill!=='passive'&&steps%6===0){
      for(const p of S.pend){if(p.t<2.6&&S.organs[p.room].pow<Math.min(g.usable(p.room),3))give(p.room);}
      if(steps%12===0){const b=KEYS.filter(k=>S.organs[k].pow<g.usable(k)).sort((a,b)=>want(b)-want(a))[0];if(b&&want(b)>1.2)give(b);if(S.organs.heart.pow===0)give('heart');}
      if(skill==='good'){
@@ -43,11 +60,12 @@ function play({seed,variant,skill}){
    g.ACT.wake();
   }else break;
  }
- return {day:S.day,win:S.day>=S.maxDay&&S.vit>0,cause:S.vit>0?'':S.cause,vit:S.vit,blocks:S.blocks,lost:S.lost,trail:trail.join(' ')};
+ return {day:S.day,win:S.day>=S.maxDay&&S.vit>0,cause:S.vit>0?'':S.cause,vit:S.vit,blocks:S.blocks,lost:S.lost,trail:trail.join(' '),stat};
 }
 (async()=>{const b=await pw.chromium.launch();const c=await b.newContext({serviceWorkers:'block'});await serve(c,{seed:1});const p=await c.newPage();p.on('pageerror',e=>{console.log('PAGE ERROR',e.message);process.exitCode=1;});
  await p.goto('http://game.test/');await p.waitForFunction(()=>window.__g);await p.addStyleTag({content:'#app,#modal{display:none!important}'});const all=[]; // no layout work, much faster
- for(const skill of ['passive','basic','good'])for(const variant of ['classic','gym','office','foodie','crisis']){const rs=await p.evaluate(`(()=>{const play=${play};const o=[];for(let i=0;i<${N};i++)o.push(play({seed:1000+i*7,variant:'${variant}',skill:'${skill}'}));return o;})()`);
+ if(process.env.PACE)await p.evaluate(o=>Object.assign(__g.PACE,o),JSON.parse(process.env.PACE));
+ for(const skill of SKILLS)for(const variant of ['classic','gym','office','foodie','crisis']){const rs=await p.evaluate(`(()=>{const play=${play};const o=[];for(let i=0;i<${N};i++)o.push(play({seed:1000+i*7,variant:'${variant}',skill:'${skill}'}));return o;})()`);
   all.push(rs);const w=rs.filter(r=>r.win).length,cs={};rs.forEach(r=>{if(r.cause)cs[r.cause]=(cs[r.cause]||0)+1;});
-  console.log(skill.padEnd(8),variant.padEnd(8),`win ${(w/N*100).toFixed(0)}%`.padEnd(9),`avg day ${(rs.reduce((a,r)=>a+r.day,0)/N).toFixed(1)}`,`guards ${(rs.reduce((a,r)=>a+r.blocks,0)/N).toFixed(1)}`,JSON.stringify(cs),rs.some(r=>r.trail.includes('STUCK'))?'STUCK!':'');}
- console.log('digest',crypto.createHash('sha1').update(JSON.stringify(all)).digest('hex').slice(0,16));await b.close();})();
+  console.log(skill.padEnd(8),variant.padEnd(8),`win ${(w/N*100).toFixed(0)}%`.padEnd(9),`avg day ${(rs.reduce((a,r)=>a+r.day,0)/N).toFixed(1)}`,`guards ${(rs.reduce((a,r)=>a+r.blocks,0)/N).toFixed(1)}`,JSON.stringify(cs),skill==='human'?`cell there in time ${Math.round(100*rs.reduce((a,r)=>a+r.stat.met,0)/Math.max(1,rs.reduce((a,r)=>a+r.stat.bugs,0)))}%`:'',rs.some(r=>r.trail.includes('STUCK'))?'STUCK!':'');}
+ console.log('digest',crypto.createHash('sha1').update(JSON.stringify(all.map(a=>a.map(({stat,...r})=>r)))).digest('hex').slice(0,16));await b.close();})();

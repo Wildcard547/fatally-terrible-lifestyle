@@ -25,7 +25,8 @@
      phone      top / meters / board / crew / info / dock / atp / power
      wide       board on the left, everything else stacked on the right, plus the #build panel
      landscape  same as wide, without #build */
-:root{color-scheme:dark;--bg:#16080d;--panel:#24111a;--line:#4e2633;--edge:#9b4d5f;--ink:#f7e8ec;--dim:#c9abb5;--pow:#7dff8a;--off:#3a222b;--bad:#ff4d5e;--atp:#ffd54a;--blue:#7fd4ff;--germ:#9cff6a;--piph:48px;--pb:40px}
+/* --q grows map labels and countdowns when Gary is drawn small */
+:root{color-scheme:dark;--bg:#16080d;--panel:#24111a;--line:#4e2633;--edge:#9b4d5f;--ink:#f7e8ec;--dim:#c9abb5;--pow:#7dff8a;--off:#3a222b;--bad:#ff4d5e;--atp:#ffd54a;--blue:#7fd4ff;--germ:#9cff6a;--piph:42px;--pb:40px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.35 Rubik,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{background:radial-gradient(120% 70% at 50% 40%,#2c0f19 0%,var(--bg) 70%)}
@@ -74,7 +75,7 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 #gary.shake{animation:shake .3s}
 #board.dead #gary{filter:grayscale(1) brightness(.6)}
 @keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}}
-.lbl{font:700 9.5px 'Pixelify Sans',sans-serif;fill:#ffffffe0;stroke:#1a0a0e;stroke-width:2.8px;paint-order:stroke;text-anchor:middle;pointer-events:none;letter-spacing:.3px}
+.lbl{font:700 9.5px 'Pixelify Sans',sans-serif;font-size:calc(9.5px*var(--q,1));fill:#ffffffe0;stroke:#1a0a0e;stroke-width:2.8px;paint-order:stroke;text-anchor:middle;pointer-events:none;letter-spacing:.3px}
 .ov{pointer-events:none}
 #vig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(75% 65% at 50% 50%,transparent 45%,#ff2038 130%)}
 #paused{position:absolute;right:6px;top:6px;background:var(--atp);color:#2a1603;font:700 14px 'Pixelify Sans',sans-serif;border-radius:4px;padding:3px 8px;pointer-events:none;display:none}
@@ -109,7 +110,7 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 .chip span{flex:1;overflow:hidden;white-space:nowrap;line-height:1.15;font-weight:500}
 .chip small{display:block;color:var(--dim);font-size:11px;font-weight:400}
 .chip.on{border-color:var(--blue);background:#13304a}
-.chip.fight{border-color:#b53d47}.chip.fight small{color:#ff9caa}.chip.on.fight{border-color:var(--blue)}
+.chip.fight{border-color:#b53d47}.chip.fight small{color:#ff9caa}.chip.fix{border-color:#3f8f4b}.chip.fix small{color:var(--pow)}.chip.on.fight,.chip.on.fix{border-color:var(--blue)}
 .chip .hp,.chip .cd{position:absolute;left:0;bottom:0;height:4px;width:100%;transform-origin:left;background:var(--pow)}
 .chip .cd{bottom:auto;top:0;height:3px;background:var(--atp)}
 #crew.many .chip{flex-direction:column;gap:0;padding:0 1px 5px;justify-content:center}
@@ -120,6 +121,11 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 #info{grid-area:info;height:34px;display:flex;align-items:center;font-size:12.5px;line-height:1.25;color:var(--dim);padding:0 3px;overflow:hidden}
 #info b{color:var(--ink)}#info.cell b{color:var(--blue)}#info.organ b{color:var(--atp)}
 
+/* first-time tips: each shows once, and pauses the game */
+/* sits over the controls, never over Gary: the tip is about what's lit up on him */
+#coach{grid-area:crew-start/crew-start/power-end/power-end;align-self:start;z-index:3;display:none;box-shadow:0 6px 24px #000;background:#fff4d6;color:#2a1603;border:3px solid var(--atp);border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.35}
+#coach.on{display:block;animation:pop .2s}#coach b{display:block;font:700 18px/1.15 'Pixelify Sans',Rubik,sans-serif;margin-bottom:3px}
+#coach button{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:6px;background:#2a1603;color:var(--atp);font:700 17px 'Pixelify Sans',sans-serif}
 /* action dock */
 #dock{grid-area:dock;display:grid;grid-template-columns:1.15fr 1.45fr 1fr 1fr;gap:4px}
 .db{position:relative;height:50px;border:2px solid var(--edge);border-radius:7px;background:#38202c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 3px;overflow:hidden;font:700 15px/1.1 'Pixelify Sans',Rubik,sans-serif;white-space:nowrap}
@@ -130,7 +136,7 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 #abilityBtn:not(.no){border-color:var(--blue);background:#163650}
 #boost.live{border-color:var(--atp);background:#4d3a0a}
 #pauseBtn{font-size:17px}
-#pauseBtn.go{background:var(--atp);border-color:#fff0b8;color:#2a1603}
+#pauseBtn.go{background:var(--atp);border-color:#fff0b8;color:#2a1603}#pauseBtn.go kbd{color:inherit}
 
 /* reactor and power columns */
 #atp{grid-area:atp;display:flex;align-items:center;gap:7px;height:16px;font:700 12px Rubik,sans-serif}
@@ -142,20 +148,22 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 .pc{position:relative;display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--line);border-radius:6px;overflow:hidden}
 .pb{height:var(--pb);border:0;background:#341b27;font-size:21px;font-weight:500;line-height:1;padding:0}
 .pb.no{color:#8d6673;background:#1d0e15}
-.pcm{position:relative;flex:1;border:0;background:none;padding:4px 0 3px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pcm{position:relative;flex:1;border:0;background:none;padding:0 0 3px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .pcm>*{pointer-events:none}
 .pips{display:flex;flex-direction:column-reverse;gap:2px;height:var(--piph);width:62%}
 .pip{flex:1;max-height:11px;border:1px solid #000;background:var(--off);border-radius:1px}
 .pip.on{background:var(--pow);box-shadow:0 0 4px #7dff8a88}
-.pip.brk{background:var(--bad)}
+.pip.brk{background:repeating-linear-gradient(115deg,#ff4d5e 0 4px,#8f1626 4px 7px)}
+.pc.fixing .pip.brk,.pc.fixing .pip.part{animation:fixp .6s infinite alternate}@keyframes fixp{to{box-shadow:0 0 0 2px var(--pow)}}
 .pcn{font:700 11px/12px 'Pixelify Sans',sans-serif;white-space:nowrap;color:var(--dim)}
 .pc.sel{border-color:var(--atp)}.pc.sel .pcn{color:var(--atp)}
 .pc.tgt{border-color:var(--blue);border-style:dashed}.pc.tgt .pcm{background:#173044}
 .pc.inf{border-color:#c93a49}.pc.inf .pcm{background:#3b121b}
-.pc.warn{animation:warn .4s infinite alternate}
-@keyframes warn{to{border-color:#ffb06a;background:#5a1822}}
-.badge{position:absolute;right:1px;top:1px;min-width:17px;height:17px;border-radius:4px;padding:0 3px;font:700 12px/17px Rubik,sans-serif;text-align:center;background:var(--bad);color:#fff}
-.badge:empty{display:none}.badge.germs{left:1px;right:auto;background:var(--germ);color:#10260a}
+.pc.whit{border-color:var(--bad);animation:whit .4s infinite alternate}.pc.wbug{border-color:var(--germ);animation:wbug .4s infinite alternate}.pc.wguard{border-color:var(--atp);background:#4d3a0a}
+@keyframes whit{to{background:#7a1826}}@keyframes wbug{to{background:#2f5a1c}}
+.stt{height:16px;width:100%;font:700 10.5px/16px Rubik,sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap;overflow:hidden;color:var(--dim)}
+.stt.hit{background:var(--bad);color:#fff}.stt.bug{background:var(--germ);color:#10260a}.stt.guard{background:var(--atp);color:#2a1603}
+.stt.in{color:var(--germ)}.stt.brk{color:#ff8d98}.stt.fix{color:var(--pow)}
 kbd{display:none;font:500 11px Rubik,sans-serif;color:var(--dim)}
 
 /* dialogs */
@@ -207,7 +215,7 @@ ul.rules{padding-left:18px;margin:0 0 10px}ul.rules li{margin:7px 0}
 .pick{background:#2f1622;border:2px solid #6b3445;border-radius:6px;min-height:48px;padding:4px 8px;font-size:13px;line-height:1.2;text-align:left;font-weight:700}.pick small{display:block;font-weight:400;color:var(--dim);font-size:12px}
 
 /* title screen: the board is the hero */
-body.menu #app{height:40vh;height:40dvh;grid-template-rows:minmax(0,1fr);grid-template-areas:"board"}
+body.menu #app{height:40vh;height:40dvh;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"board"!important}
 body.menu #app>:not(#board){display:none}
 body.menu #board{border:0;background:none;overflow:visible}body.menu #board::before,body.menu #board>:not(svg){display:none}
 body.menu .lbl{display:none}
@@ -217,7 +225,13 @@ body.menu #modal{background:none;top:40vh;top:40dvh;padding-top:0;align-items:fl
 .var.on{border-color:var(--atp);color:var(--atp);background:#4a2c12}.var.lock{color:#a98a95;background:#1b0c12}
 #vdesc{min-height:36px}
 
-@media(max-width:345px){.db{font-size:13px}.db small{font-size:10px}#pauseBtn{font-size:14px}.threat{height:40px}#threats{width:104px}.pcn{font-size:9.5px;letter-spacing:-.4px}}
+@media(max-width:559px),(min-width:600px) and (max-aspect-ratio:1/1){
+ /* portrait: the context line floats over Gary's shoes, so he gets its space */
+ #app{grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;grid-template-areas:"top" "meters" "board" "crew" "dock" "atp" "power"}
+ #info{grid-area:board;align-self:end;margin:7px;z-index:1;height:auto!important;min-height:0;padding:5px 9px;background:#0a0306ee;border:1px solid var(--line);border-radius:6px;pointer-events:none}
+ #info:empty{display:none}#app.talk #feed{bottom:52px}
+}
+@media(max-width:345px){.stt{font-size:8.5px;letter-spacing:-.5px}.db{font-size:13px}.db small{font-size:10px}#pauseBtn{font-size:14px}.threat{height:40px}#threats{width:104px}.pcn{font-size:9.5px;letter-spacing:-.4px}}
 @media(max-height:620px) and (max-width:699px){#app{gap:4px}:root{--piph:38px}.top{height:40px}.hb{height:40px}.db{height:46px}#info{height:31px;font-size:12px}.threat{height:38px}}
 @media(min-width:700px) and (min-aspect-ratio:1/1){
  :root{--piph:64px;--pb:42px}
@@ -242,7 +256,7 @@ body.menu #modal{background:none;top:40vh;top:40dvh;padding-top:0;align-items:fl
  body.menu #app{height:100dvh;margin:0;width:40vw;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"board"}
  body.menu #modal{top:0;left:40vw;align-items:center;padding:8px}
 }
-@media(min-width:560px) and (max-height:345px){:root{--piph:26px;--pb:34px}#info{font-size:11.5px;line-height:1.2}}
+@media(min-width:560px) and (max-height:345px){:root{--piph:18px;--pb:34px}.stt{height:13px;line-height:13px}.pcm{gap:2px}#info{font-size:11.5px;line-height:1.15}}
 @media(min-width:600px) and (max-aspect-ratio:1/1){:root{--piph:70px;--pb:48px}#app{max-width:700px;gap:8px;padding:12px}.threat{height:50px}#threats{width:140px}.pcn{font-size:14px}.chip{height:54px}.db{height:58px;font-size:18px}.db small{font-size:13px}#info{font-size:15px;height:42px}.threat small{font-size:12px}}
 @media(max-height:620px) and (max-width:559px){body.menu #app{height:30dvh}body.menu #modal{top:30dvh}#mcard{padding:12px}#mcard p{font-size:14px}.choice{margin:5px 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -259,7 +273,7 @@ body.menu #modal.cover{inset:0;background:#000c;align-items:center;justify-conte
   </header>
   <div id="meters"></div>
   <div id="board">
-<svg id="gary" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="Gary, cut open">
+<svg id="gary" viewBox="0 6 360 467" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="Gary, cut open">
 <defs>
   <path id="head" d="M124 76C124 40 150 16 180 16C210 16 236 40 236 76C238 104 232 130 214 142C200 150 160 150 146 142C128 130 122 104 124 76Z"/>
   <path id="sil-brain" d="M138 52C136 30 160 20 180 21C202 20 226 30 223 52C222 66 206 72 180 72C154 72 139 66 138 52Z"/>
@@ -375,6 +389,7 @@ body.menu #modal.cover{inset:0;background:#000c;align-items:center;justify-conte
   </div>
   <section id="build" aria-label="This run"><div class="day-track" id="daytrack"></div><div id="buildInfo"></div><div id="log"></div></section>
   <div id="crew" role="group" aria-label="Cells"></div>
+  <div id="coach" role="alertdialog" aria-label="Tip"></div>
   <div id="info"></div>
   <div id="dock" role="group" aria-label="Actions">
     <button class="db" id="pauseBtn"></button>
@@ -560,6 +575,10 @@ const bugsAt=k=>S.bugs.filter(b=>b.loc===k);
 const ep=k=>{const p=S.organs[k].pow;return p<=0?0:p+(crewAt(k).length&&!bugsAt(k).length?.5:0)+(S.perks?.[k]==='output'?.65:0);};
 const dmgMul=k=>(S.perks?.[k]==='armor'?.78:1)/(1+.35*ep(k));
 const travelTime=()=>4/(.5+ep('heart')*.5)*(S.perks?.heart==='swift'?.65:1);
+// Pacing, all in one place. gap and threats are listed per act (days 1-3, 4-6, 7-10).
+// warnings must stay well above travelTime() (2.7s at the start) or nobody can answer them.
+const PACE={warnBug:6,warnHit:6,gap:[1.4,1.2,1],threats:[2,2,3],spacing:2,repair:2.5,split:1.3,germDamage:1};
+const actIx=()=>S.day<=3?0:S.day<=6?1:2;
 const warningTime=t=>t+(S.relics?.includes('reflex')?1.5:0)+(S.perks?.brain==='foresight'?1:0);
 // What a telegraphed hit would do if it landed right now. resolve() and the threat readout share these.
 const hitDamage=p=>p.dmg*dmgMul(p.room)*(1-Math.min(.5,ep('muscle')*.08));
@@ -580,8 +599,8 @@ function autoPause(why){if(S.autoPause&&!S.paused){S.paused=true;log('Critical p
 // generators queue telegraphed threats; tox/o2 land immediately
 function fire(g){
  const m=g.msgs?pick(g.msgs):'';
- if(g.type==='bug'){const room=pick(g.rooms),w=warningTime(3);S.pend.push({kind:'bug',room,bug:g.bug,skin:g.skin,n:g.n||2,t:w,tmax:w});log(`⚠ ${BUGS[g.bug].n} incoming → ${ORG[room].n}`);sfx('warnBug');}
- else if(g.type==='hit'){const room=pick(g.rooms),w=warningTime(3.5);S.pend.push({kind:'hit',room,msg:m,dmg:g.dmg||1.2,noDodge:g.noDodge,t:w,tmax:w});log(`⚠ Incoming: ${m} → ${ORG[room].n}`);sfx('warnHit');}
+ if(g.type==='bug'){const room=pick(g.rooms),w=warningTime(PACE.warnBug);S.pend.push({kind:'bug',room,bug:g.bug,skin:g.skin,n:g.n||2,t:w,tmax:w});log(`⚠ ${BUGS[g.bug].n} incoming → ${ORG[room].n}`);sfx('warnBug');}
+ else if(g.type==='hit'){const room=pick(g.rooms),w=warningTime(PACE.warnHit);S.pend.push({kind:'hit',room,msg:m,dmg:g.dmg||1.2,noDodge:g.noDodge,t:w,tmax:w});log(`⚠ Incoming: ${m} → ${ORG[room].n}`);sfx('warnHit');}
  else if(g.type==='tox'){S.tox=Math.min(100,S.tox+g.amt);log(`☠️ ${m} (+${g.amt} toxins)`);fx('liver',`+${g.amt} TOX`,'#c2ff3b');sfx('gulp');}
  else if(g.type==='o2'){S.o2=Math.max(0,S.o2-g.amt);log(`💨 ${m} (−${g.amt} O₂)`);fx('lungs',`−${g.amt} O₂`,'#6ad1ff');sfx('cough');}
  if((g.type==='hit'||g.type==='bug')&&S.vit<=8)autoPause(`Gary is down to ${Math.max(1,Math.ceil(S.vit))} vitality`);
@@ -603,10 +622,14 @@ function tick(dt){
  if(heartWas>0&&S.organs.heart.pow===0&&S.phase==='crisis')autoPause('the heart has stopped');
 }
 function step(dt){
- const C=S.crisis;S.t+=dt;S.clock+=dt;
+ const C=S.crisis;S.t+=dt;S.clock+=dt;S.quiet=(S.quiet??9)+dt;
  for(const c of S.crew)if(c.cd>0){c.cd=Math.max(0,c.cd-dt);if(!c.cd)sfx('ready');}
  if(S.surgeLeft>0){S.surgeLeft-=dt;if(S.surgeLeft<=0){endSurge();log('⚡ Surge expired.');sfx('powerDown',0);}}
- if(S.t<C.dur)for(const g of C.gens){g.next-=dt;if(g.next<=0){g.next=g.every*rnd(.85,1.15);fire(g);}}
+ if(S.t<C.dur)for(const g of C.gens){g.next-=dt;if(g.next<=0){
+  // Hold a new threat back while the player already has enough to deal with.
+  if((g.type==='hit'||g.type==='bug')&&(S.pend.length>=PACE.threats[actIx()]||S.quiet<PACE.spacing)){g.next=.2;continue;}
+  if(g.type==='hit'||g.type==='bug')S.quiet=0;
+  g.next=g.every*rnd(.85,1.15);fire(g);}}
  else if(!S.fever&&S.bugs.length){S.fever=1;log('🌡️ Fever kicks in! Germs are weakening.');sfx('fever');}
  S.pend=S.pend.filter(p=>{p.t-=dt;if(p.t<=0){resolve(p);return false;}return true;});
  S.o2=clamp(S.o2+(ep('lungs')*1.6-2.4)*dt,0,100);
@@ -619,16 +642,16 @@ function step(dt){
  const ip=ep('immune'),born=[];
  for(const b of S.bugs){const T=BUGS[b.k];
   b.hp-=(ip*.8+ep(b.loc)*1+(S.fever?2.5:0))*dt;
-  hurt(b.loc,T.od*dmgMul(b.loc)*dt);drain(.04*dt,'infection');
+  hurt(b.loc,T.od*PACE.germDamage*dmgMul(b.loc)*dt);drain(.04*dt,'infection');
   const cs=crewAt(b.loc);if(cs.length)cs[b.tg%cs.length].hp-=T.atk*dt;
-  if(T.split&&!S.fever){b.st+=dt;if(b.st>=T.split*(1+ip*.35)){b.st=0;if(bugsAt(b.loc).length+born.filter(x=>x[1]===b.loc).length<5)born.push([b.k,b.loc]);}}
+  if(T.split&&!S.fever){b.st+=dt;if(b.st>=T.split*PACE.split*(1+ip*.35)){b.st=0;if(bugsAt(b.loc).length+born.filter(x=>x[1]===b.loc).length<5)born.push([b.k,b.loc]);}}
  }
  born.forEach(([k,l])=>{spawnBug(k,l,true);fx(l,'SPLIT!','#9cff6a');sfx('split');});
  const travel=travelTime();
  for(const k of KEYS){const cs=crewAt(k),bs=bugsAt(k);
   cs.forEach((c,i)=>{const T=CELLS[c.k];
    if(bs.length)bs[i%bs.length].hp-=T.atk*dt;
-   else if(S.organs[k].hurt>0)repair(k,T.rep*.1*dt);
+   else if(S.organs[k].hurt>0)repair(k,T.rep*.1*PACE.repair*dt);
    else c.hp=Math.min(T.hp,c.hp+1.5*dt);
    if(c.k==='stem')cs.forEach(o=>o.hp=Math.min(CELLS[o.k].hp,o.hp+3*dt));});
  }
@@ -697,7 +720,7 @@ function usePatch(){
  S.patchUsed=true;repair(S.selOrg,1);fx(S.selOrg,'PATCHED','#7dff8a','platelet');log('🩹 Emergency repair: '+ORG[S.selOrg].n);sfx('platelet');
 }
 function togglePause(){if(!acting())return;S.paused=!S.paused;sfx(S.paused?'pause':'resume');}
-function cycleSpeed(){S.speed=S.speed===1?2:S.speed===2?3:1;sfx('tap');}
+function cycleSpeed(){S.speed={1:2,2:3,3:.5}[S.speed]||1;sfx('tap');}
 
 // ---------- board setup ----------
 const ov={},art={},ves={};
@@ -743,7 +766,7 @@ function cellSprite(c,x,y,t,state){
  if(hpF<.99)extra+=`<rect x="-8" y="10" width="16" height="2.6" fill="#000"/><rect x="-8" y="10" width="${f1(16*hpF)}" height="2.6" fill="${hpF<.35?'#ff4d5e':'#7dff8a'}"/>`;
  if(S.sel===c.id)extra+=`<circle r="13" fill="none" stroke="#7fd4ff" stroke-width="2" stroke-dasharray="5 3" transform="rotate(${f1(t*90)})"/>`;
  const sq=state==='move'?'scale(1.08 .92)':'';
- return `<g transform="translate(${f1(x)} ${f1(y)}) scale(1.2)"><g transform="${sq}">${b}${face}</g>${extra}</g>`;
+ return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${c.id<0?1.2:(1.2*Math.min(Q,1.2)).toFixed(2)})"><g transform="${sq}">${b}${face}</g>${extra}</g>`;
 }
 function germSprite(b,x,y,t,flash){
  const s=b.id*2.3;let g='';
@@ -790,8 +813,8 @@ function buildHud(){
   const m=el(`<div class="m" role="img" aria-label="${label}">${ic(icon)}<div class="mt"><i class="gh"></i><i class="fg"></i>${mark?`<u style="left:${mark}%"></u>`:''}</div><b></b></div>`);
   $('#meters').append(m);M[k]={m,gh:m.querySelector('.gh'),fg:m.querySelector('.fg'),b:m.querySelector('b')};
  }
- KEYS.forEach((k,i)=>{const c=el(`<div class="pc" data-k="${k}" role="group" aria-label="${ORG[k].n}"><button class="pb" data-d="1" aria-label="More power to ${ORG[k].n}">+</button><button class="pcm"><b class="badge germs"></b><b class="badge time"></b><span class="pips"></span><span class="pcn">${ORG[k].s}</span><kbd>${i+1}</kbd></button><button class="pb" data-d="-1" aria-label="Less power to ${ORG[k].n}">−</button></div>`);
-  $('#power').append(c);P[k]={c,mid:c.querySelector('.pcm'),pips:c.querySelector('.pips'),germs:c.querySelector('.germs'),time:c.querySelector('.time'),up:c.children[0],dn:c.children[2]};});
+ KEYS.forEach((k,i)=>{const c=el(`<div class="pc" data-k="${k}" role="group" aria-label="${ORG[k].n}"><button class="pb" data-d="1" aria-label="More power to ${ORG[k].n}">+</button><button class="pcm"><span class="stt"></span><span class="pips"></span><span class="pcn">${ORG[k].s}</span><kbd>${i+1}</kbd></button><button class="pb" data-d="-1" aria-label="Less power to ${ORG[k].n}">−</button></div>`);
+  $('#power').append(c);P[k]={c,mid:c.querySelector('.pcm'),pips:c.querySelector('.pips'),stt:c.querySelector('.stt'),up:c.children[0],dn:c.children[2]};});
 }
 function setMeter(k,v,max,col,txt,low){const m=M[k],f=`scaleX(${clamp(v/max,0,1).toFixed(3)})`;css(m.fg,'transform',f);css(m.gh,'transform',f);css(m.fg,'background',col);setH(m.b,txt);cls(m.m,low?'m low':'m');}
 let bannerT;
@@ -818,9 +841,9 @@ function renderCrew(){
  S.crew.forEach(c=>{
   let e=chipEls.get(c.id);
   if(!e){e=el(`<button class="chip" data-id="${c.id}">${mini(c.k)}<span>${c.name}<small></small></span><i class="hp"></i><i class="cd"></i></button>`);e._k=S;e._w=e.querySelector('small');e._hp=e.querySelector('.hp');e._cd=e.querySelector('.cd');chipEls.set(c.id,e);box.append(e);}
-  const f=!c.dest&&bugsAt(c.loc).length;
-  cls(e,`chip${S.sel===c.id?' on':''}${f?' fight':''}`);
-  setH(e._w,c.dest?'→ '+ORG[c.dest].s:ORG[c.loc].s);
+  const f=!c.dest&&bugsAt(c.loc).length,x=!c.dest&&!f&&S.phase==='crisis'&&S.organs[c.loc].hurt>.05,few=S.crew.length<4;
+  cls(e,`chip${S.sel===c.id?' on':''}${f?' fight':x?' fix':''}`);
+  setH(e._w,c.dest?'→ '+ORG[c.dest].s:few&&f?'fighting':few&&x?'fixing '+ORG[c.loc].s.toLowerCase():ORG[c.loc].s);
   const label=`${c.name} the ${CELLS[c.k].n}, ${c.dest?'moving to':f?'fighting in':'in'} ${ORG[c.dest||c.loc].n}`;if(e._l!==label){e.setAttribute('aria-label',label);e._l=label;}
   const h=c.hp/CELLS[c.k].hp;css(e._hp,'transform',`scaleX(${clamp(h,0,1).toFixed(2)})`);css(e._hp,'background',h<.35?'#ff4d5e':'#7dff8a');
   css(e._cd,'transform',`scaleX(${clamp((c.cd||0)/ABILITIES[c.k][1],0,1).toFixed(2)})`);
@@ -828,12 +851,26 @@ function renderCrew(){
  cls(box,S.crew.length>4?'many':'');
  const none=box.querySelector('.empty');if(!S.crew.length&&!none)box.append(el('<span class="empty">No cells left. Recruit more tonight.</span>'));else if(S.crew.length&&none)none.remove();
 }
+// Repair speed in bars per second for an organ right now; 0 if nobody is fixing it.
+const fixRate=k=>S.organs[k].hurt>0&&!bugsAt(k).length?crewAt(k).reduce((a,c)=>a+CELLS[c.k].rep*.1*PACE.repair,0):0;
+// The one word each organ shows above its bars: the most urgent thing first.
+function organStatus(k,ps,bs,br){
+ if(ps.length){const p=ps.reduce((a,b)=>b.t<a.t?b:a),n=Math.ceil(p.t);return p.kind==='bug'?['bug','germ '+n]:guardReady(p)?['guard','guard '+n]:['hit','hit '+n];}
+ if(bs.length)return ['in',bs.length+(bs.length>1?' germs':' germ')];
+ if(S.phase==='crisis'&&fixRate(k)>0&&S.organs[k].hurt>.05)return ['fix','fixing'];
+ return br?['brk','broken']:S.organs[k].hurt>.3?['brk','hurt']:['',''];
+}
+function damageText(k){
+ const g=S.organs[k],br=broken(k),f=fixRate(k);if(g.hurt<.05)return '';
+ const what=br?`${br} broken bar${br>1?'s':''}`:'Damaged';
+ return bugsAt(k).length?`${what}. Kill the germs first, then a cell can repair it. `:f?`${what}, fully repaired in about ${Math.ceil(g.hurt/f)}s. `:`${what}. Send a cell to repair it. `;
+}
 function infoLine(){
  if(S.sel){const c=S.crew.find(x=>x.id===S.sel);if(c)return ['cell',`<span><b>${c.name} the ${CELLS[c.k].n}</b>, ${Math.ceil(c.hp)}/${CELLS[c.k].hp} hp, ${CELLS[c.k].d}. Tap an organ to send ${c.dest?'them somewhere else':'them'}.</span>`];}
- if(S.selOrg){const k=S.selOrg,g=S.organs[k];return ['organ',`<span><b>${ORG[k].n} level ${g.lvl}</b>: ${EFFECT[k]()}. ${g.pow?`Takes ${Math.round(dmgMul(k)*100)}% damage.`:'No power, so it takes full damage.'}</span>`];}
- if(S.phase==='crisis'&&S.paused)return ['','<span>Paused, so take your time. Move power with + and −. To move a cell, tap it, then tap an organ.</span>'];
+ if(S.selOrg){const k=S.selOrg,g=S.organs[k],d=damageText(k);return ['organ',`<span><b>${ORG[k].n}</b>: ${d||(g.pow?`takes ${Math.round(dmgMul(k)*100)}% damage, `:'no power, takes full damage, ')}${d?'':EFFECT[k]()+'.'}</span>`];}
+ if(S.phase==='crisis'&&S.paused&&!$('#coach').classList.contains('on'))return ['','<span>Use + and − to move power. Tap a cell, then an organ.</span>'];
  if(S.phase==='crisis'&&S.t>=S.crisis.dur&&S.bugs.length)return ['',`<span>The worst is over. Clear the last ${S.bugs.length===1?'germ':S.bugs.length+' germs'} to end the day.</span>`];
- return ['','<span>Tap a cell, then an organ. Power an organ to 3 or more before a hit lands for a chance at a perfect guard.</span>'];
+ return ['',''];
 }
 function alertText(){
  if(S.phase!=='crisis'||S.over)return '';
@@ -853,12 +890,12 @@ function renderHud(){
  setMeter('o2',S.o2,100,'#6ad1ff',Math.round(S.o2)+'%',S.o2<25);
  setMeter('tox',S.tox,100,S.tox>50?'#ff9a3c':'#c2ff3b',Math.round(S.tox)+'%',S.tox>50);
  renderThreats();renderCrew();
- const [ik,it]=infoLine();cls($('#info'),ik);setH($('#info'),it);
+ const [ik,it]=infoLine();$('#app').classList.toggle('talk',!!it);cls($('#info'),ik);setH($('#info'),it);
  setH($('#alert'),alertText());setH($('#toast'),S.toastT>0&&S.toast?S.toast:'');
  cls($('#board'),(S.paused&&cr&&!S.modal?'paused':'')+(S.over&&S.vit<=0?' dead':''));
  // dock
  const go=cr&&S.paused;setH($('#pauseBtn'),`<span>${ic(go?'play':'pause')} ${go?'Go':'Pause'}</span><kbd>Space</kbd>`);cls($('#pauseBtn'),'db'+(go?' go':''));
- setH($('#speedBtn'),S.speed+'×');
+ setH($('#speedBtn'),S.speed===.5?'½×':S.speed+'×');
  const c=S.crew.find(x=>x.id===S.sel),st=abilityState(c);
  setH($('#abT'),c?ABILITIES[c.k][0]:'Cell skill');setH($('#abS'),st.sub);cls($('#abilityBtn'),'db'+(st.ok?'':' no'));css($('#abF'),'transform',`scaleX(${c?clamp((c.cd||0)/ABILITIES[c.k][1],0,1).toFixed(2):0})`);
  const sl=S.surgeLeft>0;setH($('#suS'),sl?Math.ceil(S.surgeLeft)+'s left':S.surgeUsed?'spent':'+2 ATP, 8s');cls($('#boost'),'db'+(sl?' live':S.surgeUsed?' no':''));css($('#suF'),'transform',`scaleX(${sl?(S.surgeLeft/8).toFixed(2):0})`);
@@ -870,12 +907,12 @@ function renderHud(){
   let h='';
   for(let i=0;i<g.lvl;i++){
    if(i>=u)h+='<i class="pip brk"></i>';
-   else{const on=i<g.pow;let s='';if(i===u-1&&frac>.001){const keep=Math.round((1-frac)*20)*5;s=` style="background:linear-gradient(to right,${on?'#7dff8a':'#3a222b'} ${keep}%,#ff4d5e ${keep}%)"`;}h+=`<i class="pip${on?' on':''}"${s}></i>`;}
+   else{const on=i<g.pow;let s='';if(i===u-1&&frac>.001){const keep=Math.round((1-frac)*20)*5;s=` style="background:linear-gradient(to right,${on?'#7dff8a':'#3a222b'} ${keep}%,#ff4d5e ${keep}%)"`;}h+=`<i class="pip${on?' on':''}${s?' part':''}"${s}></i>`;}
   }
-  setH(x.pips,h);setH(x.germs,bs.length||'');setH(x.time,ps.length?Math.ceil(Math.min(...ps.map(p=>p.t))):'');
-  cls(x.c,`pc${S.sel?' tgt':S.selOrg===k?' sel':''}${bs.length?' inf':''}${ps.length?' warn':''}`);
+  setH(x.pips,h);const [sk,sx]=organStatus(k,ps,bs,br);setH(x.stt,sx);cls(x.stt,'stt '+sk);
+  cls(x.c,`pc${S.sel?' tgt':S.selOrg===k?' sel':''}${bs.length?' inf':''}${ps.length?` w${sk}`:''}${sk==='fix'?' fixing':''}`);
   cls(x.up,'pb'+(g.pow>=u||free<=0?' no':''));cls(x.dn,'pb'+(g.pow<=0?' no':''));
-  const label=`${S.sel?'Send cell to ':''}${ORG[k].n}, ${g.pow} of ${g.lvl} power${br?`, ${br} broken`:''}${bs.length?`, ${bs.length} germs`:''}`;if(x.l!==label){x.mid.setAttribute('aria-label',label);x.l=label;}
+  const label=`${S.sel?'Send cell to ':''}${ORG[k].n}, ${g.pow} of ${g.lvl} power${sx?`, ${sx}`:''}`;if(x.l!==label){x.mid.setAttribute('aria-label',label);x.l=label;}
  }
  // desktop side panel
  if($('#build').offsetParent){
@@ -890,6 +927,17 @@ function buildSummary(){
  const pk=Object.entries(S.perks||{}).map(([k,p])=>`${ORG[k].n}: ${perkName(k,p)}`).join(', ');
  return `<h3>${VARIANTS[S.variant]?.name||'Classic Gary'}, ${act()}</h3><p>Perfect guards: ${S.blocks||0}. Germs destroyed: ${S.kills}.</p><p>Bonuses: ${(S.relics||[]).map(k=>RELICS[k].name).join(', ')||'none yet, pick one on night 3'}.</p><p>Specializations: ${pk||'none yet'}.</p>`;
 }
+// Where each threat comes from. Germs walk the whole route during the warning, so you can see where they're headed.
+const GERM_PATH={brain:[[318,70],[238,92],[205,60]],skin:[[350,180],[326,220]],muscle:[[345,400],[290,440]],other:[[330,120],[232,122],[188,126],[180,168]]};
+const HIT_FROM={brain:[322,30],lungs:[338,150],heart:[344,190],liver:[14,318],immune:[350,236],gut:[346,352],muscle:[16,398],skin:[6,206]};
+const LBL={brain:[262,66],lungs:[122,196],heart:[214,252],liver:[116,288],immune:[270,296],gut:[126,315],muscle:[134,402],skin:[40,236]};
+function along(pts,f){let L=0;const seg=pts.slice(1).map((p,i)=>{const l=Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]);L+=l;return l;});let d=clamp(f,0,1)*L,i=0;while(i<seg.length-1&&d>seg[i])d-=seg[i++];const u=d/seg[i],a=pts[i],b=pts[i+1];return {x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,i,a:Math.atan2(b[1]-a[1],b[0]-a[0])*57.3};}
+// The part of a route still to be travelled: marching dashes ending in an arrowhead.
+function trail(pts,f,col,w,t){const p=along(pts,f),rest=[[p.x,p.y],...pts.slice(p.i+1)],e=rest[rest.length-1],q=along(pts,1);const line='M'+rest.map(v=>f1(v[0])+' '+f1(v[1])).join('L');
+ return `<path d="${line}" stroke="#1a0a0e" stroke-width="${w+3}" fill="none" stroke-linejoin="round" opacity=".7"/><path d="${line}" stroke="${col}" stroke-width="${w}" stroke-dasharray="9 6" stroke-dashoffset="${f1(-t*40)}" fill="none" stroke-linejoin="round"/><path transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(q.a)})" d="M7 0L-9 -9L-5 0L-9 9Z" fill="${col}" stroke="#1a0a0e" stroke-width="1.5"/>`;}
+let Q=1;
+function measure(){const b=svg.getBoundingClientRect();if(!b.height)return;Q=clamp(1/Math.min(b.width/360,b.height/467),1,1.6);svg.style.setProperty('--q',Math.min(Q,1.45).toFixed(2));}
+addEventListener('resize',measure);if(window.ResizeObserver)new ResizeObserver(measure).observe(svg);
 function render(){renderHud();renderGary();}
 function renderGary(){
  const t=S.clock,now=performance.now()/1000,vit=S.vit,still=REDUCE.matches;
@@ -912,9 +960,12 @@ function renderGary(){
   sa(O.rd,'fill',g.flash>0?'#ffffff':'#ff2a3d');
   sa(O.rd,'opacity',g.flash>0?'0.75':f1(u<=0?.6:g.hurt/g.lvl*.5));
   sa(O.gl,'opacity',g.pow>0&&!S.over?((.05+.04*Math.sin(t*3+KEYS.indexOf(k)))*Math.min(e,3)+zap*.55).toFixed(2):'0');
+  const inc=S.pend.filter(p=>p.room===k),hot=inc.length?(inc.some(guardReady)?'#ffd54a':inc[0].kind==='bug'?'#8dff4a':'#ff2a3d'):'';
+  if(hot&&!(g.flash>0)){sa(O.rd,'fill',hot);sa(O.rd,'opacity',(still?.5:.42+.22*Math.sin(now*9)).toFixed(2));}
   let sc='none',sw='0',da='none';
   if(bs.length){sc='#ff4d5e';sw=f1(2+Math.abs(Math.sin(t*6))*2);}
-  if(S.sel){sc='#7fd4ff';sw='2.5';da='5 3';}
+  if(hot){sc=hot;sw='6';}
+  if(S.sel){sc=hot||'#7fd4ff';sw=hot?'6':'2.5';da='5 3';}
   else if(S.selOrg===k){sc='#ffd54a';sw='3.5';}
   sa(O.st,'stroke',sc);sa(O.st,'stroke-width',sw);sa(O.st,'stroke-dasharray',da);
   const [cx,cy]=CEN[k];let tr='';
@@ -933,11 +984,11 @@ function renderGary(){
  // dynamic layer: threats, germs, cells, effects
  let d='';S.pos={};
  const be=ep('brain');for(let i=0;i<Math.ceil(be);i++){const sd=Math.floor(t*5)+i*17;if(hash(sd)<.6){const x=146+hash(sd+1)*68,y=28+hash(sd+2)*36;d+=`<path d="M${f1(x)} ${f1(y)}l3 -4l-1 4l4 -3" stroke="#ffe066" stroke-width="1.4" fill="none"/>`;}}
- // telegraphed threats: the ring closes as the hit gets nearer, and turns gold once the organ is guarded
- for(const p of S.pend){const [x,y]=CEN[p.room],fr=p.t/p.tmax,g=guardReady(p),col=g?'#ffd54a':p.kind==='hit'?'#ff4d5e':'#9cff6a',n=Math.ceil(p.t);
-  d+=`<g transform="translate(${x} ${y})"><circle r="19" fill="${col}22" stroke="${col}" stroke-width="2" stroke-dasharray="7 4" transform="rotate(${f1(t*140)})"/><path d="M-26 0H-14M14 0H26M0 -26V-14M0 14V26" stroke="${col}" stroke-width="2.2"/><circle r="${f1(19+fr*16)}" fill="none" stroke="${col}" stroke-width="${f1(3-fr*1.5)}" opacity="${f1(1-fr*.6)}"/>`;
-  if(p.kind==='bug')d+=`<g opacity=".75">${germSprite({id:0,k:p.bug,hp:BUGS[p.bug].hp},0,0,t,false)}</g>`;
-  d+=`<rect x="-10" y="-41" width="20" height="17" rx="3" fill="#0a0306" stroke="${col}" stroke-width="1.5"/><text y="-27.500" text-anchor="middle" font-size="14" font-weight="700" fill="${col}" font-family="Rubik,sans-serif">${n}</text></g>`;}
+ // damage on the body itself: one small block per bar, red when broken, with a green sweep while a cell repairs it
+ if(S.phase==='crisis')for(const k of KEYS){const g=S.organs[k];if(g.hurt<.05)continue;const [x,y]=LBL[k],w=9*Math.min(Q,1.3),h=6*Math.min(Q,1.3),x0=x-g.lvl*w/2,fix=fixRate(k)>0;
+  d+=`<rect x="${f1(x0-2)}" y="${f1(y+2)}" width="${f1(g.lvl*w+3)}" height="${f1(h+4)}" rx="2" fill="#0a0306" stroke="${fix?'#7dff8a':'#ff4d5e'}" stroke-width="1.2"/>`;
+  for(let i=0;i<g.lvl;i++){const bad=clamp(g.hurt-(g.lvl-1-i),0,1);d+=`<rect x="${f1(x0+i*w)}" y="${f1(y+4)}" width="${f1(w-1)}" height="${f1(h)}" fill="#7dff8a"/><rect x="${f1(x0+i*w+(w-1)*(1-bad))}" y="${f1(y+4)}" width="${f1((w-1)*bad)}" height="${f1(h)}" fill="#ff4d5e"/>`;}
+  if(fix){const u=(now*.9)%1;d+=`<g transform="translate(${f1(x0+g.lvl*w+9)} ${f1(y+4+h/2)})"><circle r="${f1(5.5*Math.min(Q,1.3))}" fill="#123d1b" stroke="#7dff8a" stroke-width="1.2"/><path d="M-3 0H3M0 -3V3" stroke="#7dff8a" stroke-width="2"/></g><rect x="${f1(x0+g.lvl*w*(1-u)-3)}" y="${f1(y+3)}" width="4" height="${f1(h+2)}" fill="#fff" opacity=".75"/>`;}}
  const gpos={};
  for(const k of KEYS){const a=ANC[k],bs=bugsAt(k),Q=a.v?CLV:CL;
   bs.forEach((b,i)=>{const [ox,oy]=Q[i%5];gpos[b.id]=[a.g[0]+ox+Math.sin(t*2+b.id)*1.5,a.g[1]+oy+Math.cos(t*2.3+b.id)*1.5];});}
@@ -948,11 +999,20 @@ function renderGary(){
    else{const off=a.v?[0,i*17]:[(i-(cs.length-1)/2)*21,0];x=a.c[0]+off[0];y=a.c[1]+off[1]+Math.sin(t*2+c.id)*1.2;if(hurtO&&S.phase==='crisis'){state='repair';x+=Math.sin(t*3+c.id)*3;}}
    S.pos[c.id]=[x,y];d+=cellSprite(c,x,y,t,state);});}
  for(const c of S.crew)if(c.dest){const f=clamp(c.mv/tt,0,1),A=ANC[c.from].c,B=ANC[c.dest].c;const x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f-Math.sin(f*Math.PI)*22;
-  d+=`<path d="M${f1(x)} ${f1(y)}Q${f1((x+B[0])/2)} ${f1((y+B[1])/2-14*(1-f))} ${B[0]} ${B[1]}" stroke="#7fd4ff" stroke-width="1.8" stroke-dasharray="3 4" fill="none" opacity=".8"/><circle cx="${B[0]}" cy="${B[1]}" r="4" fill="none" stroke="#7fd4ff" stroke-width="1.8"/>`;
+  d+=`<path d="M${f1(x)} ${f1(y)}Q${f1((x+B[0])/2)} ${f1((y+B[1])/2-14*(1-f))} ${B[0]} ${B[1]}" stroke="#1a0a0e" stroke-width="6" fill="none" opacity=".6"/><path d="M${f1(x)} ${f1(y)}Q${f1((x+B[0])/2)} ${f1((y+B[1])/2-14*(1-f))} ${B[0]} ${B[1]}" stroke="#7fd4ff" stroke-width="3.5" stroke-dasharray="7 5" stroke-dashoffset="${f1(-now*30)}" fill="none"/><circle cx="${B[0]}" cy="${B[1]}" r="${f1(9+2*Math.sin(now*6))}" fill="#7fd4ff55" stroke="#7fd4ff" stroke-width="3"/>`;
   S.pos[c.id]=[x,y];d+=cellSprite(c,x,y,t,'move');}
  for(const b of S.bugs){const [x,y]=gpos[b.id];d+=germSprite(b,x,y,t,hitG.has(b.id)&&Math.sin(t*30)>0);
   const le=ep(b.loc);for(let i=0;i<Math.min(3,Math.floor(le));i++){const a=t*3+i*2.1+b.id;d+=antibody(x+Math.cos(a)*14,y+Math.sin(a)*14,a*57);}}
  const ie=ep('immune');if(ie>0)S.bugs.slice(0,6).forEach(b=>{const [gx,gy]=gpos[b.id],[sx,sy]=CEN.immune;for(let j=0;j<Math.min(2,Math.ceil(ie/2));j++){const f=(t*(.35+ie*.12)+b.id*.37+j*.5)%1;d+=antibody(sx+(gx-sx)*f,sy+(gy-sy)*f-Math.sin(f*Math.PI)*25,Math.atan2(gy-sy,gx-sx)*57+90);}});
+ // telegraphed threats, drawn over everything: a trail from outside the body to the organ, the thing itself on it, and a countdown
+ const z=Math.min(Q,1.5),seenRoom={};
+ for(const p of [...S.pend].sort((a,b)=>a.t-b.t)){const bugs=p.kind==='bug',g=guardReady(p),col=g?'#ffd54a':bugs?'#9cff6a':'#ff4d5e',f=1-p.t/p.tmax,end=bugs?ANC[p.room].g:CEN[p.room];
+  const pts=bugs?[...(GERM_PATH[p.room]||GERM_PATH.other),end]:[HIT_FROM[p.room],end],go=bugs?f*.92:Math.pow(f,1.7)*.86;
+  d+=trail(pts,go,col,bugs?4:6,still?0:now);
+  if(bugs)for(let i=p.n-1;i>=0;i--){const a=along(pts,Math.max(0,go-i*.09));d+=`<g transform="translate(${f1(a.x)} ${f1(a.y)}) scale(${f1(z)})">${germSprite({id:i,k:p.bug,hp:BUGS[p.bug].hp},0,0,now*1.5,false)}</g>`;}
+  else{const a=along(pts,go);d+=`<g transform="translate(${f1(a.x)} ${f1(a.y)})"><path transform="rotate(${f1(a.a)})" d="M-14 -7H-34M-16 0H-44M-14 7H-34" stroke="#ffb06a" stroke-width="3"/>${star(0,0,16*z,'#ff7a4d')}<path transform="scale(${f1(z)})" d="M0 -7V2M0 5.500V7" stroke="#1a0a0e" stroke-width="3.500" stroke-linecap="round"/></g>`;}
+  const row=seenRoom[p.room]=(seenRoom[p.room]??-1)+1,[cx,cy]=CEN[p.room],by=Math.max(22*z,cy-26*z)-row*24*z;
+  d+=`<g transform="translate(${cx} ${f1(by)}) scale(${f1(z)})"><rect x="-14" y="-13" width="28" height="23" rx="5" fill="#0a0306" stroke="${col}" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="19" font-weight="700" fill="${col}" font-family="Rubik,sans-serif">${Math.ceil(p.t)}</text></g>`;}
  S.fx.forEach((e,i)=>{d+=fxSprite(e,S.fx.slice(0,i).filter(q=>Math.abs(q.y-e.y)<12&&Math.abs(q.x-e.x)<60&&q.life>.35).length,still);});
  $('#dyn').innerHTML=d;
 }
@@ -1049,13 +1109,14 @@ function intro(){
  openModal(`<h2>How to keep Gary alive</h2>
  <ul class="rules"><li><b>Organs are your ship's rooms.</b> Route ATP with the + and − buttons. You never have enough for everything, so keep moving it.</li>
  <li><b>Power is defense.</b> A powered organ takes less damage and attacks the germs inside it.</li>
- <li><b>Threats count down.</b> Red means a hit is about to land. Green means germs are breaking in. Get power or a cell there first.</li>
+ <li><b>Watch the trails.</b> A green trail is germs on their way to an organ: send a cell to meet them. A red arrow is a hit: add power to that organ before it lands.</li>
+ <li><b>Red bars are broken, not lost.</b> They can't hold power until they're repaired. Kill any germs in that organ, then leave a cell there. Platelets repair fastest, sleep repairs 1.5 bars, and Patch repairs 1.</li>
  <li><b>Perfect guard:</b> if an organ has 3 or more power and the hit is small enough, the target turns gold. Let it land and you earn a nutrient.</li>
  <li><b>Cells are your crew.</b> Tap a cell, then an organ to send it. Cells fight germs first, then repair. A cell in a quiet, powered organ adds half a bar of effective power.</li>
  <li><b>Cell skill:</b> tap a cell, then the blue button. Each type has its own skill and cooldown.</li>
  <li><b>Surge and Patch</b> work once per crisis. Surge adds 2 ATP for 8 seconds. Patch repairs 1 bar of the organ you tapped.</li>
  <li><b>Don't let these run out:</b> vitality, oxygen (lungs) and toxins (liver, keep them under 50%). A heart with no power is cardiac arrest.</li>
- <li><b>Every crisis starts paused.</b> You can pause and give orders whenever you like.</li></ul>
+ <li><b>Every crisis starts paused.</b> You can pause and give orders whenever you like. The speed button also has a ½× setting.</li></ul>
  <div class="legend">${Object.keys(CELLS).map(k=>`<span>${mini(k)}<span><b>${CELLS[k].n}</b><br>${ABILITIES[k][0]}: ${ABILITIES[k][2]}</span></span>`).join('')}${Object.keys(BUGS).map(k=>`<span>${gmini(k)}${BUGS[k].n}</span>`).join('')}</div>
  ${keys?'<p class="s dim">Keyboard: Space pauses. 1 to 8 pick an organ, + and − change its power. C picks the next cell, A uses its skill, S is Surge, P is Patch, F is speed, M is sound, Esc opens the menu.</p>':''}
  ${btn('helpBack','Back','','go')}`,{menu:helpFrom==='menu',cover:true});
@@ -1103,7 +1164,7 @@ ACT.choose=i=>{
  const risk=S.ev.id==='wings'&&+i===0?10:0; // eating all 30 wings pays extra
  if(r.nutr)S.nutr+=r.nutr;if(r.vit)S.vit=Math.min(S.vmax,S.vit+r.vit);if(r.fx)r.fx();if(r.noSleep)S.noSleep=1;S.nutr+=risk;
  S.pending=r.cr||null;
- if(S.pending&&S.day>=4){const scale=S.day>=7?1.18:1.08;S.pending={...S.pending,gens:S.pending.gens.map(g=>({...g,every:g.every/scale}))};}
+ if(S.pending){const gap=PACE.gap[actIx()];S.pending={...S.pending,gens:S.pending.gens.map(g=>({...g,every:g.every*gap}))};}
  const ex=[r.nutr?`+${r.nutr} nutrients`:'',risk?`+${risk} more for finishing all 30`:'',r.vit?`+${r.vit} vitality`:''].filter(Boolean).join(', ');
  sfx(r.cr?'page':'reward');
  openModal(`<div class="day">Day ${S.day} of ${S.maxDay}</div><h2>${S.ev.title}</h2><p>${r.msg}</p>${ex?`<p class="gain">${ex}</p>`:''}`+
@@ -1175,6 +1236,25 @@ function win(){const first=!record.wins,got=endRecord(true);S.over=true;S.phase=
  openModal(`<h2>Gary turned 40.</h2><p>He survived ten days of his own decisions. He has learned absolutely nothing.</p><p class="dim">Vitality left: ${Math.ceil(S.vit)}/${S.vmax}.</p>${runStats()}${got.map(n=>`<p class="gain">Achievement: ${n}</p>`).join('')}${first?'<p class="gain">Midlife Crisis Gary is unlocked.</p>':''}${btn('restart','Do it again','','go')}`,{late:1.6});}
 ACT.restart=()=>{newGame();menu();};
 
+// ---------- first-time tips ----------
+let seen=readStore('gary-seen',{});
+const TIPS={
+ bug:p=>['Germs are coming',`Follow the green trail. They reach the ${ORG[p.room].n} in ${Math.ceil(p.t)} seconds. Tap a cell, then the ${ORG[p.room].n}, so it's there to meet them.`],
+ hit:p=>['Something is about to hit',`The red arrow shows where: the ${ORG[p.room].n}. Press + on it before it lands. More power means less damage.`],
+ inside:k=>['Germs got in',`They damage the ${ORG[k].n} until they're dead. Cells fight them, and so does power in that organ. Nobody can repair it until they're gone.`],
+ broken:k=>['A bar broke. It can be fixed',`A red bar can't hold power, but it isn't lost. Once the ${ORG[k].n} has no germs, leave a cell in it to repair it. Platelets are the fastest.`]
+};
+function coach(id,x){seen[id]=1;writeStore('gary-seen',seen);S.paused=true;const [h,t]=TIPS[id](x);$('#coach').innerHTML=`<b>${h}</b>${t}<button>Got it</button>`;$('#coach').classList.add('on');sfx('pause');}
+function coachOff(){$('#coach').classList.remove('on');}
+function coachCheck(){
+ if(!acting()){coachOff();return;}
+ if(S.paused)return;
+ coachOff();
+ const p=S.pend.find(p=>!seen[p.kind]&&p.tmax-p.t>.5),b=KEYS.find(k=>broken(k)),g=S.bugs[0];
+ if(p)coach(p.kind,p);else if(g&&!seen.inside)coach('inside',g.loc);else if(b&&!seen.broken)coach('broken',b);
+}
+$('#coach').addEventListener('click',e=>{if(e.target.closest('button')){coachOff();sfx('tap');}});
+
 // ---------- input ----------
 mc.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(['toMenu','helpBack','instructions','records','confirmNew'].includes(b.dataset.act))sfx('page');ACT[b.dataset.act](b.dataset.arg);});
 $('#threats').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(b)organTap(b.dataset.room);});
@@ -1207,7 +1287,8 @@ function newGame(){
 let last=0;
 function loop(ts){
  const rdt=Math.min(.1,(ts-last)/1000||0);last=ts;
- for(let i=0;i<S.speed;i++)tick(rdt);
+ for(let i=0;i<S.speed;i++)tick(rdt*Math.min(1,S.speed));
+ coachCheck();
  const live=S.phase==='crisis'&&!S.paused&&!S.modal;
  if(!live)S.clock+=rdt*.35;
  KEYS.forEach(k=>{const g=S.organs[k];if(g.flash>0)g.flash-=rdt;if(juice.zap[k]>0)juice.zap[k]-=rdt;});

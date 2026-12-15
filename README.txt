@@ -24,6 +24,9 @@ CONTROLS
   Tap a cell       Select it, in the roster or on Gary, then tap an organ to send it
   Blue button      Use the selected cell's skill
   Go / Pause       Every crisis starts paused, and you can pause at any time
+  Red bars         Broken, not lost. Kill any germs in that organ, then leave a cell
+                   in it to repair it. Platelets are the fastest.
+  Speed button     1x, 2x, 3x or half speed
   Surge            +2 ATP for 8 seconds, once per crisis. When it ends, excess power
                    comes out of lower-priority organs first.
   Patch            Repairs one bar of the organ you tapped, once per crisis
