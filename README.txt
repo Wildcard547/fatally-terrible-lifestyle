@@ -19,15 +19,29 @@ HOW TO PLAY IT
     Once hosted, "Add to Home Screen" installs it full-screen with Gary as the icon,
     and it keeps working offline.
 
-CONTROLS
-  + / -          Route ATP power to an organ (bottom bars)
-  Tap a cell     Select it (in the roster or on Gary), then tap an organ to send it
-  Pause / 1x     Pause the action or speed it up (spacebar pauses on a keyboard)
+NEW PLAYERS
+  The Play button starts a learning run that adds one new thing a day. Day 1 is a
+  lesson you can't lose. Day 5 onward is the full game.
 
-DIRECTOR'S CUT (v2)
-  Choose between two encounters on most days. Each encounter retains its own choices.
-  Tap a threat in the dashboard to inspect its organ or send a selected cell there.
-  Surge adds 2 ATP for 8 seconds of running game time; when it expires,
-  excess power is removed from lower-priority organs first. Patch repairs one
-  bar in the selected damaged organ. Each is usable once per crisis.
-  Escape clears selection. Space pauses. Desktop has a side-by-side layout.
+CONTROLS
+  + / -            Move ATP power in or out of an organ (bottom of the screen)
+  Tap a cell       Select it, in the roster or on Gary, then tap an organ to send it
+  Blue button      Use the selected cell's skill
+  Go / Pause       Every crisis starts paused, and you can pause at any time
+  Red bars         Broken, not lost. Kill any germs in that organ, then leave a cell
+                   in it to repair it. Platelets are the fastest.
+  Speed button     1x, 2x, 3x or half speed
+  Surge            +2 ATP for 8 seconds, once per crisis. When it ends, excess power
+                   comes out of lower-priority organs first.
+  Patch            Repairs one bar of the organ you tapped, once per crisis
+  Organ cards      Beside Gary. Each says what its organ needs. Tap one to pick that
+                   organ, or to send the selected cell there. Gold means a perfect
+                   guard is set up.
+  Menu button      Sound, critical pause, how to play, save and quit
+
+  Keyboard: Space pause, 1-8 pick an organ, + and - change its power, C next cell,
+  A skill, S Surge, P Patch, F speed, M sound, Esc clear selection or open the menu.
+
+FOR DEVELOPERS
+  See DEVELOPMENT_HANDOFF.md. The tests folder isn't part of the game, so leave it
+  out when you upload to itch.io.
