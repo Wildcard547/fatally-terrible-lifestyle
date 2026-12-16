@@ -125,10 +125,34 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 /* first-time tips: each shows once, and pauses the game */
 /* sits over the controls, never over Gary: the tip is about what's lit up on him */
 #coach{grid-area:crew-start/crew-start/power-end/power-end;align-self:start;z-index:3;display:none;box-shadow:0 6px 24px #000;background:#fff4d6;color:#2a1603;border:3px solid var(--atp);border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.35}
-#coach.on{display:block;animation:pop .2s}#coach b{display:block;font:700 18px/1.15 'Pixelify Sans',Rubik,sans-serif;margin-bottom:3px}
+#coach.on{display:block;animation:pop .2s}#coach .h{display:block;font:700 18px/1.15 'Pixelify Sans',Rubik,sans-serif;margin-bottom:3px}
 #coach button{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:6px;background:#2a1603;color:var(--atp);font:700 17px 'Pixelify Sans',sans-serif}
+/* lesson cards replace the controls a step doesn't need: low = all of them, mid = power, high = cells and actions */
+#coach.teach button{margin-top:6px}#coach.high.teach{font-size:14px}
+#app.mini .co small{display:none}
+@media(max-height:620px) and (max-width:559px){#coach.high.teach{min-height:104px;font-size:13px;padding:6px 10px;line-height:1.28}#coach.high .h{font-size:16px}#coach.high button{min-height:38px;margin-top:4px}#coach.high .sk{top:2px}}
+#app.tight .co{gap:0;line-height:1.02;padding-bottom:3px}#app.tight .co b{font-size:13.5px}#app.tight :is(.co span,.co small){font-size:11px}
+#coach.teach{align-self:stretch;display:flex;flex-direction:column;justify-content:center;font-size:15px;animation:none;box-shadow:none}
+#coach.low,#coach.mid{grid-area:dock-start/crew-start/power-end/power-end}#coach.low{min-height:172px}#coach.mid{grid-area:atp-start/crew-start/power-end/power-end}#coach.high{grid-area:crew-start/crew-start/dock-end/dock-end;min-height:146px}
+#app.lesson:has(#coach.low.on) :is(#dock,#atp,#power),#app.lesson:has(#coach.high.on) :is(#crew,#dock),#app.lesson:has(#coach.mid.on) :is(#atp,#power){visibility:hidden}
+#coach.teach .h{padding-right:80px}#coach .sk{position:absolute;right:8px;top:8px;font-size:12px;text-decoration:underline;padding:6px 4px;cursor:pointer;color:#6b4a1f}
+#coach.teach{position:relative}#coach.nudge{animation:shake .3s}
+/* the one thing to tap pulses; during lessons the rest steps back */
+.point{outline:4px solid var(--atp);outline-offset:-1px;animation:point .55s infinite alternate!important;z-index:2}
+@keyframes point{to{outline-offset:2px;filter:brightness(1.45)}}
+.pb.point{background:var(--atp)!important;color:#2a1603!important;outline-offset:-4px;outline-color:#fff0b8;animation:none!important;font-size:27px;font-weight:700}#app.lesson #feed{display:none}
+.about{box-shadow:0 0 0 2px var(--c)}
+#app.lesson :is(.co:not(.point,.about),.chip:not(.point),.pc:not(:has(.point))),#app.lesson .db:not(.point),#app.lesson .m:not(.point){opacity:.38}
+.co.away{visibility:hidden}
+/* learning days hide what hasn't been introduced */
+#app.no-power :is(#atp,#power,#speedBtn,#nutTxt){display:none}#app.no-skill #abilityBtn,#app.no-patch #patch,#app.no-surge #boost{display:none}
+#app.no-vitals #meters{grid-template-columns:1fr}#app.no-vitals .m:not([data-n=Vitality]){display:none}#app.no-vitals .m[data-n=Vitality]::before{content:"Gary's health"}
+#app.d1 #pauseBtn{font-size:20px}
+.newbox{background:#3d2f0c;border:2px solid var(--atp);border-radius:8px;padding:8px 11px;margin:8px 0;font-size:14px}.newbox b{display:block;color:var(--atp)}
+.buy.gp{border-color:var(--atp)}.buy em{display:block;font:700 12px Rubik,sans-serif;color:var(--atp)}
+.choice.big{min-height:64px;text-align:center}.choice.go small{color:#5c3d08;font:500 13px/1.3 Rubik,sans-serif}
 /* action dock */
-#dock{grid-area:dock;display:grid;grid-template-columns:1.15fr 1.45fr 1fr 1fr;gap:4px}
+#dock{grid-area:dock;display:flex;gap:4px}#dock>*{flex:1 1 0}#pauseBtn{flex-grow:1.15!important}#abilityBtn{flex-grow:1.45!important}
 .db{position:relative;height:50px;border:2px solid var(--edge);border-radius:7px;background:#38202c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 3px;overflow:hidden;font:700 15px/1.1 'Pixelify Sans',Rubik,sans-serif;white-space:nowrap}
 .db>*{position:relative;pointer-events:none}
 .db small{font:500 11px/1.1 Rubik,sans-serif;color:var(--dim)}
@@ -432,6 +456,7 @@ const BUGS={
  parasite:{n:'Parasite',i:'🪱',hp:130,atk:13,od:.12,split:0},
 };
 const NAMES=['Kevin','Deb','Rhonda','Lil Phil','Brenda','Tito','Gus','Marge','Dwayne','Patty','Earl','Nadine','Sal','Bev','Chad','Doris','Big Lou','Trish'];
+const ADVICE={infection:'Get a cell into an organ before the germs arrive. Left alone, they multiply.',trauma:'Add power to an organ before a hit lands, and repair between hits.',hypoxia:'Keep at least 2 power in the lungs.',toxins:'Power the liver before toxins reach half.',arrest:'Never leave the heart without power, and repair it first when it breaks.',brain:'Repair the brain as soon as a bar breaks.'};
 const CAUSES={arrest:'Cardiac arrest',hypoxia:'Forgot how to breathe',toxins:'Poisoned himself, recreationally',trauma:'Blunt-force stupidity',brain:'Brain stopped braining',infection:'Overrun by germs'};
 
 const bug=(b,rooms,every,o={})=>({type:'bug',bug:b,rooms,every,...o});
@@ -594,7 +619,8 @@ function fire(g){
  else if(g.type==='hit'){const room=pick(g.rooms),w=warningTime(PACE.warnHit);S.pend.push({kind:'hit',room,msg:m,dmg:g.dmg||1.2,noDodge:g.noDodge,t:w,tmax:w});log(`⚠ Incoming: ${m} → ${ORG[room].n}`);sfx('warnHit');}
  else if(g.type==='tox'){S.tox=Math.min(100,S.tox+g.amt);say(`☠️ ${m} (+${g.amt} toxins)`);fx('liver',`+${g.amt} TOX`,'#c2ff3b');sfx('gulp');}
  else if(g.type==='o2'){S.o2=Math.max(0,S.o2-g.amt);say(`💨 ${m} (−${g.amt} O₂)`);fx('lungs',`−${g.amt} O₂`,'#6ad1ff');sfx('cough');}
- if((g.type==='hit'||g.type==='bug')&&S.vit<=8)autoPause(`Gary is down to ${Math.max(1,Math.ceil(S.vit))} vitality`);
+ if((g.type==='hit'||g.type==='bug')&&S.guided&&S.day<=2&&!S.paused){S.paused=true;sfx('pause');} // learners get to think
+ else if((g.type==='hit'||g.type==='bug')&&S.vit<=8)autoPause(`Gary is down to ${Math.max(1,Math.ceil(S.vit))} vitality`);
 }
 function resolve(p){
  if(p.kind==='bug'){if(p.skin&&Math.random()<Math.min(.75,ep('skin')*.15)){say('Skin sealed the cut. Germ blocked!');fx('skin','BLOCKED','#ffd54a','guard');sfx('guard');return;}for(let i=0;i<p.n;i++)if(bugsAt(p.room).length<5)spawnBug(p.bug,p.room,i>0);return;}
@@ -613,16 +639,18 @@ function tick(dt){
  if(heartWas>0&&S.organs.heart.pow===0&&S.phase==='crisis')autoPause('the heart has stopped');
 }
 function step(dt){
- const C=S.crisis;S.t+=dt;S.clock+=dt;S.quiet=(S.quiet??9)+dt;
+ const C=S.crisis,hold=!!S.lesson;if(!hold)S.t+=dt;S.clock+=dt;S.quiet=(S.quiet??9)+dt;
  for(const c of S.crew)if(c.cd>0){c.cd=Math.max(0,c.cd-dt);if(!c.cd)sfx('ready');}
  if(S.surgeLeft>0){S.surgeLeft-=dt;if(S.surgeLeft<=0){endSurge();say('⚡ Surge expired.');sfx('powerDown',0);}}
- if(S.t<C.dur)for(const g of C.gens){g.next-=dt;if(g.next<=0){
+ if(hold){} // a lesson runs its own script
+ else if(S.t<C.dur)for(const g of C.gens){g.next-=dt;if(g.next<=0){
   // Hold a new threat back while the player already has enough to deal with.
-  if((g.type==='hit'||g.type==='bug')&&(S.pend.length>=PACE.threats[actIx()]||S.quiet<PACE.spacing)){g.next=.2;continue;}
+  if((g.type==='hit'||g.type==='bug')&&(S.pend.length>=(S.guided&&S.day<=2?1:PACE.threats[actIx()])||S.quiet<PACE.spacing)){g.next=.2;continue;}
   if(g.type==='hit'||g.type==='bug')S.quiet=0;
   g.next=g.every*rnd(.85,1.15);fire(g);}}
  else if(!S.fever&&S.bugs.length){S.fever=1;say('🌡️ Fever kicks in! Germs are weakening.');sfx('fever');}
  S.pend=S.pend.filter(p=>{p.t-=dt;if(p.t<=0){resolve(p);return false;}return true;});
+ if(!has('vitals')){S.o2=100;S.tox=0;}
  S.o2=clamp(S.o2+(ep('lungs')*1.6-2.4)*dt,0,100);
  if(S.o2<25){drain(.3*dt,'hypoxia');S.crew.forEach(c=>{if(!c.dest)c.hp-=2.5*dt;});hurt('brain',.012*dt);}
  S.tox=clamp(S.tox-(ep('liver')*1.2+.2)*dt,0,100);
@@ -634,7 +662,7 @@ function step(dt){
  for(const b of S.bugs){const T=BUGS[b.k];
   b.hp-=(ip*.8+ep(b.loc)*1+(S.fever?2.5:0))*dt;
   hurt(b.loc,T.od*PACE.germDamage*dmgMul(b.loc)*dt);drain(.04*dt,'infection');
-  const cs=crewAt(b.loc);if(cs.length)cs[b.tg%cs.length].hp-=T.atk*dt;
+  const cs=crewAt(b.loc);if(cs.length)cs[b.tg%cs.length].hp-=T.atk*(S.guided?.55:1)*dt; // germs go easier on a learner's crew
   if(T.split&&!S.fever){b.st+=dt;if(b.st>=T.split*PACE.split*(1+ip*.35)){b.st=0;if(bugsAt(b.loc).length+born.filter(x=>x[1]===b.loc).length<5)born.push([b.k,b.loc]);}}
  }
  born.forEach(([k,l])=>{spawnBug(k,l,true);fx(l,'SPLIT!','#9cff6a');sfx('split');});
@@ -649,15 +677,16 @@ function step(dt){
  for(const c of S.crew)if(c.dest){c.mv+=dt;if(c.mv>=travel){c.loc=c.dest;c.dest=null;c.mv=0;sfx('arrive');}}
  S.bugs=S.bugs.filter(b=>{if(b.hp<=0){S.kills++;fx(b.loc,'SPLAT','#9cff6a','splat');sfx('splat');log(`✅ ${BUGS[b.k].n} destroyed in the ${ORG[b.loc].n}.`);return false;}return true;});
  S.crew=S.crew.filter(c=>{if(c.hp<=0){S.lost++;say(`💀 ${c.name} the ${CELLS[c.k].n} died heroically in the ${ORG[c.loc].n}.`);sfx('cellDead');if(S.sel===c.id)S.sel=null;return false;}return true;});
+ if(S.guided&&S.day===1){S.vit=Math.max(S.vit,12);for(const c of S.crew)c.hp=Math.max(c.hp,20);} // nobody loses the first day
  if(S.vit<=0){if(S.relics?.includes('secondwind')&&!S.secondUsed){S.secondUsed=true;S.vit=6;S.paused=true;say('SECOND WIND! Gary refuses to die.');banner('Second wind','Gary refuses to die. 6 vitality left.','good');sfx('win');}else{S.vit=0;gameOver();return;}}
- if(S.t>=C.dur&&!S.bugs.length&&!S.pend.length)night();
+ if(!hold&&S.t>=C.dur&&!S.bugs.length&&!S.pend.length)night();
 }
 
 // ---------- player actions (shared by touch, mouse and keyboard) ----------
 const acting=()=>S.phase==='crisis'&&!S.modal&&!S.over;
 function nope(m){say(m);sfx('deny');}
 function power(k,d){
- if(!acting())return;
+ if(!acting()||!has('power')||lessonBlocks(d>0?'plus':'minus',k))return;
  const o=S.organs[k],was=o.pow;setPow(k,d);
  if(o.pow>was){juice.zap[k]=.35;sfx('powerUp',o.pow);}
  else if(o.pow<was)sfx('powerDown',o.pow);
@@ -672,8 +701,8 @@ function sendTo(k){
  if(go){if(c.dest){const f=clamp(c.mv/travelTime(),0,1);c.loc=f>.5?c.dest:c.from;}c.from=c.loc;c.dest=k;c.mv=0;log(`${c.name} → ${ORG[k].n}`);sfx('send');}
  S.sel=null;S.selOrg=k;
 }
-function organTap(k){if(S.over)return;if(S.sel)sendTo(k);else{S.selOrg=S.selOrg===k?null:k;sfx('tap');}}
-function cellTap(id){if(S.over)return;S.sel=S.sel===id?null:id;S.selOrg=null;sfx(S.sel?'select':'tap');}
+function organTap(k){if(S.over||lessonBlocks('organ',k))return;if(S.sel)sendTo(k);else{S.selOrg=S.selOrg===k?null:k;sfx('tap');}}
+function cellTap(id){if(S.over||lessonBlocks('cell',id))return;S.sel=S.sel===id?null:id;S.selOrg=null;sfx(S.sel?'select':'tap');}
 // Says whether the selected cell's ability would do anything, and if not, why.
 function abilityState(c){
  if(!c)return {ok:false,sub:'pick a cell',why:'Tap a cell first, then use its ability.'};
@@ -688,7 +717,7 @@ function abilityState(c){
  return {ok:true,sub:ABILITIES[c.k][2]};
 }
 function useAbility(){
- if(!acting())return;
+ if(!acting()||!has('skill')||lessonBlocks('skill',1))return;
  const c=S.crew.find(x=>x.id===S.sel),st=abilityState(c);
  if(!st.ok)return nope(st.why);
  const bs=bugsAt(c.loc).sort((a,b)=>a.hp-b.hp);
@@ -699,18 +728,18 @@ function useAbility(){
  c.cd=ABILITIES[c.k][1];fx(c.loc,ABILITIES[c.k][0].toUpperCase(),'#ffd54a',c.k);log(`${c.name} used ${ABILITIES[c.k][0]}!`);sfx(c.k);
 }
 function useSurge(){
- if(!acting())return;
+ if(!acting()||!has('surge')||lessonBlocks('surge',1))return;
  if(S.surgeUsed)return nope('Surge is spent until the next crisis.');
  S.surgeUsed=true;S.surgeLeft=8;S.atp+=2;log('⚡ Emergency mitochondria surge! +2 ATP for 8 seconds.');sfx('surge');
 }
 function usePatch(){
- if(!acting())return;
+ if(!acting()||!has('patch')||lessonBlocks('patch',1))return;
  if(S.patchUsed)return nope('Patch is spent until the next crisis.');
  if(!S.selOrg)return nope('Tap a damaged organ first, then Patch.');
  if(S.organs[S.selOrg].hurt<=0)return nope(`The ${ORG[S.selOrg].n} isn't damaged.`);
  S.patchUsed=true;repair(S.selOrg,1);fx(S.selOrg,'PATCHED','#7dff8a','platelet');log('🩹 Emergency repair: '+ORG[S.selOrg].n);sfx('platelet');
 }
-function togglePause(){if(!acting())return;S.paused=!S.paused;sfx(S.paused?'pause':'resume');}
+function togglePause(){if(!acting()||lessonBlocks('pause',1))return;S.paused=!S.paused;sfx(S.paused?'pause':'resume');}
 function cycleSpeed(){S.speed={1:2,2:3,3:.5}[S.speed]||1;sfx('tap');}
 
 // ---------- board setup ----------
@@ -804,13 +833,13 @@ const M={},P={};
 function buildHud(){
  buildCards();
  for(const [k,icon,label,mark] of [['vit','heart','Vitality'],['o2','o2','Oxygen',25],['tox','tox','Toxins',50]]){
-  const m=el(`<div class="m" role="img" aria-label="${label}">${ic(icon)}<div class="mt"><i class="gh"></i><i class="fg"></i>${mark?`<u style="left:${mark}%"></u>`:''}</div><b></b></div>`);
+  const m=el(`<div class="m" role="img" aria-label="${label}">${ic(icon)}<div class="mt"><i class="gh"></i><i class="fg"></i>${mark?`<u style="left:${mark}%"></u>`:''}</div><b></b></div>`);m.dataset.n=label;
   $('#meters').append(m);M[k]={m,gh:m.querySelector('.gh'),fg:m.querySelector('.fg'),b:m.querySelector('b')};
  }
  KEYS.forEach((k,i)=>{const c=el(`<div class="pc" data-k="${k}" role="group" aria-label="${ORG[k].n}"><button class="pb" data-d="1" aria-label="More power to ${ORG[k].n}">+</button><button class="pcm"><span class="stt"></span><span class="pips"></span><span class="pcn">${ORG[k].s}</span><kbd>${i+1}</kbd></button><button class="pb" data-d="-1" aria-label="Less power to ${ORG[k].n}">−</button></div>`);
   $('#power').append(c);P[k]={c,mid:c.querySelector('.pcm'),pips:c.querySelector('.pips'),stt:c.querySelector('.stt'),up:c.children[0],dn:c.children[2]};});
 }
-function setMeter(k,v,max,col,txt,low){const m=M[k],f=`scaleX(${clamp(v/max,0,1).toFixed(3)})`;css(m.fg,'transform',f);css(m.gh,'transform',f);css(m.fg,'background',col);setH(m.b,txt);cls(m.m,low?'m low':'m');}
+function setMeter(k,v,max,col,txt,low){const m=M[k],f=`scaleX(${clamp(v/max,0,1).toFixed(3)})`;css(m.fg,'transform',f);css(m.gh,'transform',f);css(m.fg,'background',col);setH(m.b,txt);cls(m.m,(low?'m low':'m')+(pt.meter===k||pt.meter2===k?' point':''));}
 let bannerT;
 function banner(t,sub,c=''){const b=$('#banner');clearTimeout(bannerT);b.innerHTML=t+(sub?`<small>${sub}</small>`:'');b.className='';void b.offsetWidth;b.className='on '+c;bannerT=setTimeout(()=>b.className='',1500);}
 
@@ -818,26 +847,31 @@ const chipEls=new Map(),CO={};
 // Organ cards. Two sit beside Gary's head and two beside his legs on each side, so they never cover his arms.
 const CARDS={coL:['lungs','skin','liver','gut'],coR:['brain','heart','immune','muscle']};
 const PIN={lungs:[120,205],skin:[72,212],liver:[112,274],gut:[126,322],brain:[224,48],heart:[188,216],immune:[264,262],muscle:[242,424]};
+// The first day only shows the organs it uses.
+const cardShown=k=>has('power')||['gut','lungs','heart'].includes(k);
 function buildCards(){for(const side in CARDS)for(const k of CARDS[side]){const e=el(`<button class="co" data-k="${k}"><b>${ORG[k].n}</b><span></span><small></small><i class="cb"></i><i class="tm"></i></button>`);$('#'+side).append(e);CO[k]={e,st:e.children[1],tip:e.children[2],bars:e.children[3],tm:e.children[4]};}}
 // What's happening to an organ, and the one thing that would help. Returns [class, state, advice, already handled].
 function organNeed(k){
  const ps=S.pend.filter(p=>p.room===k),bs=bugsAt(k),g=S.organs[k],here=crewAt(k).length,coming=S.crew.filter(c=>c.dest===k).map(c=>travelTime()-c.mv);
- const cell=(t,ok)=>here?[ok,1]:coming.length&&Math.min(...coming)<=t?['✓ cell on its way',1]:['send a cell',0];
+ const cell=(t,ok)=>here?[ok,1]:coming.length&&Math.min(...coming)<=t?['✓ on the way',1]:['send a cell',0];
+ // One cell loses to two germs, so ask for a pair when there's more than one.
+ const team=(germs,t,ok)=>{const sent=here+coming.filter(c=>c<=t).length,want=Math.min(germs,2,S.crew.length);return sent>=want?[here?ok:'✓ on the way',1]:[sent?'send 1 more':want>1?'send 2 cells':'send a cell',0];};
  if(ps.length){const p=ps.reduce((a,b)=>b.t<a.t?b:a),n=Math.ceil(p.t);
-  if(p.kind==='bug')return ['bug',`Germs in ${n}s`,...cell(p.t,'✓ cell ready')];
-  return guardReady(p)?['guard',`Hit in ${n}s`,'✓ guarded',1]:['hit',`Hit in ${n}s`,g.pow>=usable(k)?'at full power':'add power',0];}
- if(bs.length)return ['in',bs.length+(bs.length>1?' germs inside':' germ inside'),...cell(99,'✓ fighting')];
+  if(p.kind==='bug')return ['bug',`Germs in ${n}s`,...team(p.n+bs.length,p.t,'✓ ready')];
+  return guardReady(p)?['guard',`Hit in ${n}s`,'✓ guarded',1]:['hit',`Hit in ${n}s`,...(g.pow>=usable(k)?['✓ full power',1]:['add power',0])];}
+ if(bs.length)return ['in',bs.length+(bs.length>1?' germs':' germ'),...team(bs.length,99,'✓ fighting')];
  const br=broken(k),f=fixRate(k);
  if(S.phase==='crisis'&&f>0&&g.hurt>.05)return ['fix',`Fixing, ${Math.ceil(g.hurt/f)}s`,'',1];
  if(br||g.hurt>.3)return ['brk',br?`${br} bar${br>1?'s':''} broken`:'Damaged',...cell(99,'')];
  return ['','','',1];
 }
+let pt={};
 function renderCards(){
- const moving=S.crew.find(c=>c.id===S.sel);
+ const moving=!S.lesson&&S.crew.find(c=>c.id===S.sel);
  for(const k of KEYS){const x=CO[k],g=S.organs[k],[c,st,tip,ok]=organNeed(k),p=S.pend.filter(p=>p.room===k).sort((a,b)=>a.t-b.t)[0],here=moving&&moving.loc===k&&!moving.dest;
-  x.c=c;cls(x.e,`co ${c}${S.sel?' tgt':S.selOrg===k?' sel':''}`);
-  setH(x.st,st);setH(x.tip,moving&&!c?(here?'already here':`tap to send, ${f1(travelTime())}s`):tip);cls(x.tip,ok&&!moving?'ok':'');
-  const u=usable(k);setH(x.bars,tip&&st||moving&&!c?'':Array.from({length:g.lvl},(_,i)=>`<i class="${i>=u?'x':i<g.pow?'on':''}"></i>`).join(''));css(x.bars,'display',tip&&st||moving&&!c?'none':'flex');
+  x.c=c;cls(x.e,`co ${c}${S.sel&&(!S.lesson||pt.co===k)?' tgt':S.selOrg===k?' sel':''}${pt.co===k?' point':pt.room===k?' about':''}${cardShown(k)?'':' away'}`);
+  setH(x.st,st);setH(x.tip,moving&&!c?(here?'already here':`send, ${f1(travelTime())}s`):tip);cls(x.tip,ok&&!moving?'ok':'');
+  const u=usable(k);setH(x.bars,tip&&st||moving&&!c?'':Array.from({length:g.lvl},(_,i)=>`<i class="${i>=u?'x':i<g.pow||!has('power')?'on':''}"></i>`).join(''));css(x.bars,'display',tip&&st||moving&&!c?'none':'flex');
   css(x.tm,'transform',`scaleX(${p?clamp(p.t/p.tmax,0,1).toFixed(3):0})`);
   const label=`${S.sel?'Send cell to ':''}${ORG[k].n}${st?`, ${st}`:''}${tip?`, ${tip.replace('✓ ','')}`:''}`;if(x.l!==label){x.e.setAttribute('aria-label',label);x.l=label;}
  }
@@ -849,7 +883,7 @@ function renderCrew(){
   let e=chipEls.get(c.id);
   if(!e){e=el(`<button class="chip" data-id="${c.id}">${mini(c.k)}<span>${c.name}<small></small></span><i class="hp"></i><i class="cd"></i></button>`);e._k=S;e._w=e.querySelector('small');e._hp=e.querySelector('.hp');e._cd=e.querySelector('.cd');chipEls.set(c.id,e);box.append(e);}
   const f=!c.dest&&bugsAt(c.loc).length,x=!c.dest&&!f&&S.phase==='crisis'&&S.organs[c.loc].hurt>.05,few=S.crew.length<4;
-  cls(e,`chip${S.sel===c.id?' on':''}${f?' fight':x?' fix':''}`);
+  cls(e,`chip${S.sel===c.id?' on':''}${f?' fight':x?' fix':''}${pt.chip===c.id?' point':''}`);
   setH(e._w,c.dest?'→ '+ORG[c.dest].s:few&&f?'fighting':few&&x?'fixing '+ORG[c.loc].s.toLowerCase():ORG[c.loc].s);
   const label=`${c.name} the ${CELLS[c.k].n}, ${c.dest?'moving to':f?'fighting in':'in'} ${ORG[c.dest||c.loc].n}`;if(e._l!==label){e.setAttribute('aria-label',label);e._l=label;}
   const h=c.hp/CELLS[c.k].hp;css(e._hp,'transform',`scaleX(${clamp(h,0,1).toFixed(2)})`);css(e._hp,'background',h<.35?'#ff4d5e':'#7dff8a');
@@ -873,8 +907,9 @@ function damageText(k){
  return bugsAt(k).length?`${what}. Kill the germs first, then a cell can repair it. `:f?`${what}, fully repaired in about ${Math.ceil(g.hurt/f)}s. `:`${what}. Send a cell to repair it. `;
 }
 function infoLine(){
+ if(S.lesson)return ['',''];
  if(S.sel){const c=S.crew.find(x=>x.id===S.sel);if(c)return ['cell',`<span><b>${c.name} the ${CELLS[c.k].n}</b>, ${Math.ceil(c.hp)}/${CELLS[c.k].hp} hp, ${CELLS[c.k].d}. Tap an organ to send them.</span>`];}
- if(S.selOrg){const k=S.selOrg,g=S.organs[k],d=damageText(k);return ['organ',`<span><b>${ORG[k].n}</b>: ${d||(g.pow?`takes ${Math.round(dmgMul(k)*100)}% damage, `:'no power, takes full damage, ')}${d?'':EFFECT[k]()+'.'}</span>`];}
+ if(S.selOrg){const k=S.selOrg,g=S.organs[k],d=damageText(k);if(!has('power'))return d?['organ',`<span><b>${ORG[k].n}</b>: ${d}</span>`]:['',''];return ['organ',`<span><b>${ORG[k].n}</b>: ${d||(g.pow?`takes ${Math.round(dmgMul(k)*100)}% damage, `:'no power, takes full damage, ')}${d?'':EFFECT[k]()+'.'}</span>`];}
  if(S.phase==='crisis'&&S.t>=S.crisis.dur&&S.bugs.length)return ['',`<span>The worst is over. Clear the last ${S.bugs.length===1?'germ':S.bugs.length+' germs'} to end the day.</span>`];
  return ['',''];
 }
@@ -887,11 +922,13 @@ function alertText(){
  return '';
 }
 function renderHud(){
- const cr=S.phase==='crisis';
+ const cr=S.phase==='crisis',A=$('#app');pt=pointers();
+ for(const f in UNLOCK)A.classList.toggle('no-'+f,!has(f));
+ A.classList.toggle('lesson',!!S.lesson);A.classList.toggle('d1',!!S.guided&&S.day<=1);
  setH($('#dayTxt'),`Day <b>${Math.max(S.day,1)}</b> of ${S.maxDay}`);setH($('#nutTxt'),`${ic('meat')} <b>${S.nutr}</b>`);
  const left=cr?Math.max(0,S.crisis.dur-S.t):0;
- setH($('#crisis'),cr?(left>0?S.crisis.name:S.bugs.length?`Clear ${S.bugs.length} germ${S.bugs.length>1?'s':''}`:'Almost through'):'');
- setH($('#crisisT'),left>0?Math.ceil(left)+'s':'');css($('#progI'),'transform',`scaleX(${cr?clamp(left/S.crisis.dur,0,1).toFixed(3):0})`);
+ setH($('#crisis'),cr?(S.lesson?'Practice':left>0?(S.guided&&S.day<4?'Survive':S.crisis.name):S.bugs.length?`Clear ${S.bugs.length} germ${S.bugs.length>1?'s':''}`:'Almost through'):'');
+ setH($('#crisisT'),left>0&&!S.lesson?Math.ceil(left)+'s':'');css($('#progI'),'transform',`scaleX(${cr?clamp(left/S.crisis.dur,0,1).toFixed(3):0})`);
  setMeter('vit',S.vit,S.vmax,'#ff4d5e',Math.ceil(S.vit),S.vit<=8);
  setMeter('o2',S.o2,100,'#6ad1ff',Math.round(S.o2)+'%',S.o2<25);
  setMeter('tox',S.tox,100,S.tox>50?'#ff9a3c':'#c2ff3b',Math.round(S.tox)+'%',S.tox>50);
@@ -903,9 +940,9 @@ function renderHud(){
  const go=cr&&S.paused;setH($('#pauseBtn'),`<span>${ic(go?'play':'pause')} ${go?'Go':'Pause'}</span><kbd>Space</kbd>`);cls($('#pauseBtn'),'db'+(go?' go':''));
  setH($('#speedBtn'),S.speed===.5?'½×':S.speed+'×');
  const c=S.crew.find(x=>x.id===S.sel),st=abilityState(c);
- setH($('#abT'),c?ABILITIES[c.k][0]:'Cell skill');setH($('#abS'),st.sub);cls($('#abilityBtn'),'db'+(st.ok?'':' no'));css($('#abF'),'transform',`scaleX(${c?clamp((c.cd||0)/ABILITIES[c.k][1],0,1).toFixed(2):0})`);
- const sl=S.surgeLeft>0;setH($('#suS'),sl?Math.ceil(S.surgeLeft)+'s left':S.surgeUsed?'spent':'+2 ATP, 8s');cls($('#boost'),'db'+(sl?' live':S.surgeUsed?' no':''));css($('#suF'),'transform',`scaleX(${sl?(S.surgeLeft/8).toFixed(2):0})`);
- const can=S.selOrg&&S.organs[S.selOrg].hurt>0;setH($('#paS'),S.patchUsed?'spent':can?`fix ${ORG[S.selOrg].s.toLowerCase()}`:S.selOrg?'no damage':'pick organ');cls($('#patch'),'db'+(S.patchUsed||!can?' no':''));
+ setH($('#abT'),c?ABILITIES[c.k][0]:'Cell skill');setH($('#abS'),st.sub);cls($('#abilityBtn'),'db'+(st.ok?'':' no')+(pt.dock==='abilityBtn'?' point':''));css($('#abF'),'transform',`scaleX(${c?clamp((c.cd||0)/ABILITIES[c.k][1],0,1).toFixed(2):0})`);
+ const sl=S.surgeLeft>0;setH($('#suS'),sl?Math.ceil(S.surgeLeft)+'s left':S.surgeUsed?'spent':'+2 ATP, 8s');cls($('#boost'),'db'+(sl?' live':S.surgeUsed?' no':'')+(pt.dock==='boost'?' point':''));css($('#suF'),'transform',`scaleX(${sl?(S.surgeLeft/8).toFixed(2):0})`);
+ const can=S.selOrg&&S.organs[S.selOrg].hurt>0;setH($('#paS'),S.patchUsed?'spent':can?`fix ${ORG[S.selOrg].s.toLowerCase()}`:S.selOrg?'no damage':'pick organ');cls($('#patch'),'db'+(S.patchUsed||!can?' no':'')+(pt.dock==='patch'?' point':''));
  // reactor
  const free=freeATP();setH($('#atpbar'),Array.from({length:S.atp},(_,i)=>`<i class="${i>=S.atp-free?'free':''}"></i>`).join(''));
  setH($('#atpTxt'),`${ic('atp')} ${free} of ${S.atp} ATP free`);cls($('#atpTxt'),free>0?'some':'');
@@ -916,8 +953,8 @@ function renderHud(){
    else{const on=i<g.pow;let s='';if(i===u-1&&frac>.001){const keep=Math.round((1-frac)*20)*5;s=` style="background:linear-gradient(to right,${on?'#7dff8a':'#3a222b'} ${keep}%,#ff4d5e ${keep}%)"`;}h+=`<i class="pip${on?' on':''}${s?' part':''}"${s}></i>`;}
   }
   setH(x.pips,h);const [sk,sx]=organStatus(k,ps,bs,br);setH(x.stt,sx);cls(x.stt,'stt '+sk);
-  cls(x.c,`pc${S.sel?' tgt':S.selOrg===k?' sel':''}${bs.length?' inf':''}${ps.length?` w${sk}`:''}${sk==='fix'?' fixing':''}`);
-  cls(x.up,'pb'+(g.pow>=u||free<=0?' no':''));cls(x.dn,'pb'+(g.pow<=0?' no':''));
+  cls(x.c,`pc${S.sel&&!S.lesson?' tgt':S.selOrg===k?' sel':''}${bs.length?' inf':''}${ps.length?` w${sk}`:''}${sk==='fix'?' fixing':''}`);
+  cls(x.up,'pb'+(g.pow>=u||free<=0?' no':'')+(pt.plus===k?' point':''));cls(x.dn,'pb'+(g.pow<=0?' no':'')+(pt.minus===k?' point':''));
   const label=`${S.sel?'Send cell to ':''}${ORG[k].n}, ${g.pow} of ${g.lvl} power${sx?`, ${sx}`:''}`;if(x.l!==label){x.mid.setAttribute('aria-label',label);x.l=label;}
  }
  // desktop side panel
@@ -947,6 +984,7 @@ let Q=1;const VB=[0,11,360,441],ANCH={};
 function measure(){
  const menu=document.body.classList.contains('menu'),vb=menu?[0,6,360,467]:VB;sa(svg,'viewBox',vb.join(' '));
  const w=svg.clientWidth,h=svg.clientHeight;if(!h||!w)return;
+ $('#app').classList.toggle('tight',h<262);$('#app').classList.toggle('mini',h<182);
  const z=Math.min(w/360,h/vb[3]),ox=(w-360*z)/2,oy=(h-vb[3]*z)/2,edge=ox+46*z-5; // edge: where his arm starts
  Q=clamp(1/z,1,1.6);
  const cw=Math.round(clamp(edge-5,w<330?86:w>440?112:92,w>600?150:124)),cx=Math.max(5,Math.round(edge-cw)),st=$('#app').style;st.setProperty('--cw',cw+'px');st.setProperty('--cx',cx+'px');
@@ -980,7 +1018,7 @@ function renderGary(){
   let sc='none',sw='0',da='none';
   if(bs.length){sc='#ff4d5e';sw=f1(2+Math.abs(Math.sin(t*6))*2);}
   if(hot){sc=hot;sw='6';}
-  if(S.sel){sc=hot||'#7fd4ff';sw=hot?'6':'2.5';da='5 3';}
+  if(S.sel&&(!S.lesson||pt.co===k)){sc=hot||'#7fd4ff';sw=hot?'6':'2.5';da='5 3';}
   else if(S.selOrg===k){sc='#ffd54a';sw='3.5';}
   sa(O.st,'stroke',sc);sa(O.st,'stroke-width',sw);sa(O.st,'stroke-dasharray',da);
   const [cx,cy]=CEN[k];let tr='';
@@ -1000,7 +1038,7 @@ function renderGary(){
  let d='';S.pos={};
  const be=ep('brain');for(let i=0;i<Math.ceil(be);i++){const sd=Math.floor(t*5)+i*17;if(hash(sd)<.6){const x=146+hash(sd+1)*68,y=28+hash(sd+2)*36;d+=`<path d="M${f1(x)} ${f1(y)}l3 -4l-1 4l4 -3" stroke="#ffe066" stroke-width="1.4" fill="none"/>`;}}
  // a line from each card to its organ
- if(!document.body.classList.contains('menu'))for(const k of KEYS){const a=ANCH[k],b=PIN[k];if(!a)continue;const c=CO[k].c,col=S.sel?'#7fd4ff':S.selOrg===k?'#ffd54a':{hit:'#ff4d5e',bug:'#9cff6a',guard:'#ffd54a',in:'#ff4d5e',brk:'#ff8d98',fix:'#7dff8a'}[c]||'#f7e8ec',hot=c||S.selOrg===k;
+ if(!document.body.classList.contains('menu'))for(const k of KEYS){const a=ANCH[k],b=PIN[k];if(!a||!cardShown(k))continue;const c=CO[k].c,col=S.sel&&!S.lesson?'#7fd4ff':S.selOrg===k?'#ffd54a':{hit:'#ff4d5e',bug:'#9cff6a',guard:'#ffd54a',in:'#ff4d5e',brk:'#ff8d98',fix:'#7dff8a'}[c]||'#f7e8ec',hot=c||S.selOrg===k;
   d+=`<path d="M${f1(a[0])} ${f1(a[1])}L${b[0]} ${b[1]}" stroke="#1a0a0e" stroke-width="${hot?5.5:4}" opacity=".55"/><path d="M${f1(a[0])} ${f1(a[1])}L${b[0]} ${b[1]}" stroke="${col}" stroke-width="${hot?3:1.6}" opacity="${hot?1:.7}"/><circle cx="${b[0]}" cy="${b[1]}" r="${hot?5:3.6}" fill="${col}" stroke="#1a0a0e" stroke-width="1.5"/>`;}
  const gpos={};
  for(const k of KEYS){const a=ANC[k],bs=bugsAt(k),Q=a.v?CLV:CL;
@@ -1104,13 +1142,14 @@ function menu(){
  const saved=savedRun(),v=VARIANTS[pickV],lock=pickV==='crisis'&&!record.wins;S.variant=pickV;
  openModal(`<h1>Fatally Terrible Lifestyle</h1><p>You are the crew inside Gary. Keep him alive for ten days, until he turns 40. He will not be helping.</p>
  ${saved?btn('resume',`Continue ${VARIANTS[saved.variant]?.name||'Gary'}, day ${saved.day}`,'','go'):''}
- <div class="vars" role="group" aria-label="Choose your Gary">${Object.entries(VARIANTS).map(([k,x])=>`<button class="var${k===pickV?' on':''}${k==='crisis'&&!record.wins?' lock':''}" data-act="pickVariant" data-arg="${k}" aria-pressed="${k===pickV}">${x.s}</button>`).join('')}</div>
+ ${guideOn?`${btn(saved?'confirmNew':'learn',`<span>${saved?'Start over with lessons':'Play'}<small>One new thing a day. Day 1 is a lesson you can\'t lose.</small></span>`,'learn',saved?'':'go big')}${btn('skipLearn','I know how to play','','mid')}`:` <div class="vars" role="group" aria-label="Choose your Gary">${Object.entries(VARIANTS).map(([k,x])=>`<button class="var${k===pickV?' on':''}${k==='crisis'&&!record.wins?' lock':''}" data-act="pickVariant" data-arg="${k}" aria-pressed="${k===pickV}">${x.s}</button>`).join('')}</div>
  <p id="vdesc" class="s">${v.desc}<br><span class="dim">${lock?'Locked. Get any Gary to 40 to unlock him.':v.mods}</span></p>
  ${lock?'<button class="choice go" disabled>Locked</button>':btn(saved?'confirmNew':'variant',`Start as ${v.name}`,pickV,saved?'mid':'go')}
+ ${btn('wantLearn','Teach me one day at a time','','mid')}`}
  <div class="row">${btn('instructions','How to play','menu','mid')}${btn('records','Records','','mid')}${btn('sound',sndLabel(),'menu','mid')}</div>`,{menu:true});
 }
 ACT.pickVariant=k=>{pickV=k;sfx('select');menu();mc.classList.remove('pop');mc.querySelector('.var.on')?.focus({preventScroll:true});};
-ACT.confirmNew=k=>{const s=savedRun();openModal(`<h2>Abandon the other Gary?</h2><p>You have a Gary on day ${s?s.day:1}. Starting again deletes that run for good.</p>${btn('variant',`Delete it and start as ${VARIANTS[k].name}`,k,'mid')}${btn('toMenu','Keep him','','go')}`,{menu:true,cover:true});};
+ACT.confirmNew=k=>{const s=savedRun(),L=k==='learn';openModal(`<h2>Abandon the other Gary?</h2><p>You have a Gary on day ${s?s.day:1}. Starting again deletes that run for good.</p>${btn(L?'learn':'variant',L?'Delete it and start the lessons':`Delete it and start as ${VARIANTS[k].name}`,k,'mid')}${btn('toMenu','Keep him','','go')}`,{menu:true,cover:true});};
 ACT.toMenu=()=>menu();
 ACT.sound=from=>{cycleSound();if(from==='menu')menu();else pauseMenu();mc.classList.remove('pop');};
 ACT.instructions=from=>{helpFrom=from||'menu';intro();};
@@ -1126,7 +1165,7 @@ function intro(){
  <li><b>Watch the trails.</b> A green trail is germs on their way to an organ: send a cell to meet them. A red arrow is a hit: add power to that organ before it lands.</li>
  <li><b>Red bars are broken, not lost.</b> They can't hold power until they're repaired. Kill any germs in that organ, then leave a cell there. Platelets repair fastest, sleep repairs 1.5 bars, and Patch repairs 1.</li>
  <li><b>Perfect guard:</b> if an organ has 3 or more power and the hit is small enough, the target turns gold. Let it land and you earn a nutrient.</li>
- <li><b>Cells are your crew.</b> Tap a cell, then an organ to send it. Cells fight germs first, then repair. A cell in a quiet, powered organ adds half a bar of effective power.</li>
+ <li><b>Cells are your crew.</b> Tap a cell, then an organ to send it. Germs usually arrive in pairs, and one cell loses to two germs, so send two. Cells fight germs first, then repair. A cell in a quiet, powered organ adds half a bar of effective power.</li>
  <li><b>Cell skill:</b> tap a cell, then the blue button. Each type has its own skill and cooldown.</li>
  <li><b>Surge and Patch</b> work once per crisis. Surge adds 2 ATP for 8 seconds. Patch repairs 1 bar of the organ you tapped.</li>
  <li><b>Don't let these run out:</b> vitality, oxygen (lungs) and toxins (liver, keep them under 50%). A heart with no power is cardiac arrest.</li>
@@ -1145,10 +1184,10 @@ ACT.unpause=()=>{closeModal();sfx('tap');};
 ACT.autoPause=()=>{S.autoPause=!S.autoPause;saveRun();pauseMenu();mc.classList.remove('pop');sfx('tap');};
 ACT.vibrate=()=>{vibrate=!vibrate;writeStore('gary-vibrate',vibrate);buzz(30);pauseMenu();mc.classList.remove('pop');};
 ACT.quit=()=>{saveRun();newGame();menu();};
-ACT.resume=()=>{const v=savedRun();if(!v)return menu();S=v;S.ev=[...EVENTS,BOSS].find(e=>e.id===v.ev);S.paused=true;S.sel=null;S.selOrg=null;S.speed=1;feed.length=0;closeModal();if(S.phase==='night')shop();};
+ACT.resume=()=>{const v=savedRun();if(!v)return menu();S=v;S.ev=[...EVENTS,BOSS].find(e=>e.id===v.ev);S.paused=true;if(!S.lesson)S.sel=null;S.selOrg=null;S.speed=1;feed.length=0;retryDay=null;closeModal();if(S.phase==='night')shop();};
 
 // ---------- days and events ----------
-ACT.variant=k=>{
+ACT.variant=(k,guided)=>{
  if(!VARIANTS[k]||(k==='crisis'&&!record.wins))return;
  clearRun();newGame();feed.length=0;S.variant=k;S.perks={};S.relics=[];S.blocks=0;S.autoPause=true;
  const up=(g,n)=>S.organs[g].lvl=Math.max(S.organs[g].pow,Math.min(MAXLVL,S.organs[g].lvl+n));
@@ -1156,21 +1195,23 @@ ACT.variant=k=>{
  if(k==='office'){up('brain',2);up('lungs',-1);up('heart',-1);}
  if(k==='foodie'){up('gut',2);S.nutr+=10;}
  if(k==='crisis'){S.vit=21;S.atp+=2;}
+ if(guided===1){S.guided=true;S.taught=[];S.lesson=null;S.reserve=S.crew.shift();} // one fighter joins later, on the first night
  startDay();
 };
 const dayHead=()=>`<div class="day">Day ${S.day} of ${S.maxDay}</div><div class="day-track">${dayTrack()}</div>`;
 function startDay(){
  S.day++;S.noSleep=0;S.phase='event';S.fever=0;S.dayNutr=0;sfx('page');
+ if(S.guided&&S.day>=5){S.guided=false;S.lesson=null;}
  let ev;
  if(S.day===1)ev=EVENTS[0];
  else if(S.day===S.maxDay)ev=BOSS;
- else{const goodUsed=S.used.filter(id=>EVENTS.find(e=>e.id===id)?.good).length;const pool=EVENTS.filter(e=>!S.used.includes(e.id)&&!(e.good&&goodUsed>=2));const first=pick(pool);S.route=[first,pick(pool.filter(e=>e!==first))].filter(Boolean);
+ else{const goodUsed=S.used.filter(id=>EVENTS.find(e=>e.id===id)?.good).length;const pool=EVENTS.filter(e=>!S.used.includes(e.id)&&!(e.good&&goodUsed>=2)&&(!S.guided||GUIDE_EVENTS[S.day].includes(e.id)));const first=pick(pool);S.route=[first,pick(pool.filter(e=>e!==first))].filter(Boolean);
   openModal(`${dayHead()}<h2 style="margin-top:10px">Where is Gary going?</h2><p>Gary has two equally questionable plans. Pick the one your crew can handle.</p>${S.route.map((e,i)=>`<button class="choice" data-act="route" data-arg="${i}"><span><b>${e.title}</b><small>${e.good?'<span class="gain">A chance to recover.</span> ':''}${e.text}</small></span></button>`).join('')}`);return;}
  showEvent(ev);
 }
 function showEvent(ev){
  S.used.push(ev.id);S.ev=ev;
- openModal(`${dayHead()}<h2 style="margin-top:10px">${ev.title}</h2><p>${ev.text}</p>`+ev.ch.map((c,i)=>{const ok=!c.req||S.organs[c.req[0]].lvl>=c.req[1];const tag=c.req?`<span class="req">${ORG[c.req[0]].n} level ${c.req[1]}${ok?'':`, yours is ${S.organs[c.req[0]].lvl}`}</span>`:'';return `<button class="choice ${c.req&&ok?'blue':''}" data-act="choose" data-arg="${i}" ${ok?'':'disabled'}><span>${tag}${c.t}</span></button>`;}).join(''));
+ openModal(`${dayHead()}<h2 style="margin-top:10px">${ev.title}</h2><p>${ev.text}</p>`+ev.ch.map((c,i)=>{const ok=!c.req||S.organs[c.req[0]].lvl>=c.req[1];if(!ok&&S.guided&&S.day<=2)return '';const tag=c.req?`<span class="req">${ORG[c.req[0]].n} level ${c.req[1]}${ok?'':`, yours is ${S.organs[c.req[0]].lvl}`}</span>`:'';return `<button class="choice ${c.req&&ok?'blue':''}" data-act="choose" data-arg="${i}" ${ok?'':'disabled'}><span>${tag}${c.t}</span></button>`;}).join(''));
 }
 ACT.route=i=>{sfx('page');showEvent(S.route[+i]);};
 ACT.choose=i=>{
@@ -1178,16 +1219,18 @@ ACT.choose=i=>{
  const risk=S.ev.id==='wings'&&+i===0?10:0; // eating all 30 wings pays extra
  if(r.nutr)S.nutr+=r.nutr;if(r.vit)S.vit=Math.min(S.vmax,S.vit+r.vit);if(r.fx)r.fx();if(r.noSleep)S.noSleep=1;S.nutr+=risk;
  S.pending=r.cr||null;
- if(S.pending){const gap=PACE.gap[actIx()];S.pending={...S.pending,gens:S.pending.gens.map(g=>({...g,every:g.every*gap}))};}
+ if(S.pending){const gap=PACE.gap[actIx()]*(S.guided?GUIDE_GAP[S.day]:1);S.pending={...S.pending,gens:S.pending.gens.map(g=>({...g,every:g.every*gap}))};}
  const ex=[r.nutr?`+${r.nutr} nutrients`:'',risk?`+${risk} more for finishing all 30`:'',r.vit?`+${r.vit} vitality`:''].filter(Boolean).join(', ');
  sfx(r.cr?'page':'reward');
  openModal(`<div class="day">Day ${S.day} of ${S.maxDay}</div><h2>${S.ev.title}</h2><p>${r.msg}</p>${ex?`<p class="gain">${ex}</p>`:''}`+
-  (r.cr?`<div class="warnbox">Incoming: <b>${r.cr.name}</b>, ${r.cr.dur} seconds. It starts paused so you can plan.</div><button class="choice go" data-act="begin">Brace for impact</button>`:`<button class="choice go" data-act="night">Survive the day</button>`));
+  (r.cr?`<div class="warnbox">Incoming: <b>${r.cr.name}</b>, ${r.cr.dur} seconds. ${S.guided&&S.day===1?'You\'ll get a step-by-step lesson first.':'It starts paused so you can plan.'}</div><button class="choice go" data-act="begin">Brace for impact</button>`:`<button class="choice go" data-act="night">Survive the day</button>`));
 };
 ACT.begin=()=>{
  const c=S.pending;S.crisis={name:c.name,dur:c.dur,gens:c.gens.map(g=>({...g,next:g.first??g.every*rnd(.3,.7)}))};
  S.t=0;S.surgeUsed=false;S.patchUsed=false;S.surgeLeft=0;S.phase='crisis';S.paused=true;S.pend=[];S.fx=[];closeModal();S.toast='';S.toastT=0;
- S.crew.forEach(c=>c.cd=0);saveRun();banner(c.name,'Plan first, then press Go.');sfx('crisis');
+ S.crew.forEach(c=>c.cd=0);
+ if(S.guided&&S.day===1)S.crisis={name:'Food Poisoning',dur:20,gens:[{...bug('bact',['gut','lungs'],8,{n:1}),next:.6}]};
+ const teach=startLesson();saveRun();sfx('crisis');if(!teach)banner(c.name,'Plan first, then press Go.');
 };
 ACT.night=()=>night();
 function night(){
@@ -1200,6 +1243,8 @@ function night(){
  if(!S.noSleep){KEYS.forEach(k=>repair(k,1.5));S.vit=Math.min(S.vmax,S.vit+3);lines.push('Gary sleeps: every organ heals 1.5 bars, +3 vitality.');}
  else{KEYS.forEach(k=>repair(k,.5));lines.push('Gary barely slept: organs only heal half a bar.');}
  S.crew.forEach(c=>{c.hp=CELLS[c.k].hp;if(c.dest){c.loc=c.dest;c.dest=null;}c.from=c.loc;});
+ if(S.reserve){S.reserve.id=S.uid++;S.reserve.loc=S.reserve.from='lungs';S.crew.push(S.reserve);lines.push(`${S.reserve.name} the ${CELLS[S.reserve.k].n} joined your crew.`);S.reserve=null;}
+ if(S.guided&&S.day>=4){guideOn=false;writeStore('gary-learned',true);}
  S.tox=Math.max(0,S.tox-40);S.o2=100;S.nightLines=lines;S.sel=null;S.selOrg=null;
  if([3,6,9].includes(S.day)&&S.rewardDay!==S.day){S.rewardDay=S.day;const avail=Object.keys(RELICS).filter(k=>!S.relics?.includes(k)&&!RELICS[k].useless?.());S.reward=[];while(avail.length&&S.reward.length<3)S.reward.push(avail.splice(Math.floor(Math.random()*avail.length),1)[0]);}
  if(fought){banner('Gary survived',S.crisis?.name||'','good');sfx('survived');}
@@ -1207,17 +1252,28 @@ function night(){
 }
 
 // ---------- night shop ----------
-function item(id,label,cost,avail,c=''){const ok=avail&&S.nutr>=cost;return `<button class="buy ${c}" data-act="buy" data-arg="${id}" ${ok?'':'disabled'}>${label}<b>${avail?cost:'max'}</b></button>`;}
+let goodPick='';
+// On learning nights one affordable item is marked as a sensible buy.
+function suggest(n){
+ const can=c=>S.nutr>=c,L=k=>S.organs[k].lvl;
+ if(S.vit<15&&can(12))return 'veg';
+ if(!S.crew.some(c=>c.k==='platelet')&&can(20))return 'rec:platelet';
+ if(S.crew.length<4&&can(25))return 'rec:macro';
+ if(n>=3){const m=16+4*(S.atp-9);if(S.atp<11&&can(m))return 'atp';for(const k of ['immune','brain','liver','skin'])if(L(k)<3&&can(L(k)*12))return 'up:'+k;}
+ return can(25)&&S.crew.length<8?'rec:macro':'';
+}
+const NEW_TONIGHT={2:'Nutrients are your money. Spend them on cells tonight. More cells means more hands.',3:'You can now upgrade organs and add power (ATP). More power is never a bad buy.',4:'Pick one permanent bonus below. Killer T-Cells and Stem Cells can be hired now too.',5:'Organs at level 3 can specialize for free. That was the last lesson: from tomorrow it\'s the full game.'};
+function item(id,label,cost,avail,c=''){const ok=avail&&S.nutr>=cost;if(id===goodPick)label=label.replace('<span>','<span><em>Good pick</em>');return `<button class="buy ${c}${id===goodPick?' gp':''}" data-act="buy" data-arg="${id}" ${ok?'':'disabled'}>${label}<b>${avail?cost:'max'}</b></button>`;}
 const lvBar=(n,next)=>`<span class="lv" aria-hidden="true">${'<i></i>'.repeat(n)}${next?'<i class="nx"></i>':''}</span>`;
 function shop(o={}){
- const mcost=16+4*(S.atp-9),pending=S.reward||[],spec=KEYS.filter(k=>S.organs[k].lvl>=3&&!S.perks?.[k]);
- openModal(`<div class="shead"><h2>Night ${S.day}: recovery</h2><div class="wallet"><span class="meat">${ic('meat')} ${S.nutr} nutrients</span><span>${ic('heart')} ${Math.ceil(S.vit)}/${S.vmax}</span><span>${ic('atp')} ${S.atp}</span><span>${S.crew.length}/8 cells</span></div></div>
- <div class="sbody"><p class="s dim" style="margin-top:8px">${S.nightLines.join(' ')}</p>
+ const mcost=16+4*(S.atp-9),pending=S.reward||[],n=S.guided?S.day+1:9,spec=n<5?[]:KEYS.filter(k=>S.organs[k].lvl>=3&&!S.perks?.[k]);goodPick=S.guided?suggest(n):'';
+ openModal(`<div class="shead"><h2>Night ${S.day}: recovery</h2><div class="wallet"><span class="meat">${ic('meat')} ${S.nutr} nutrients</span><span>${ic('heart')} ${Math.ceil(S.vit)}/${S.vmax}</span>${n<3?'':`<span>${ic('atp')} ${S.atp}</span>`}<span>${S.crew.length}/8 cells</span></div></div>
+ <div class="sbody"><p class="s dim" style="margin-top:8px">${S.nightLines.join(' ')}</p>${S.guided&&NEW_TONIGHT[n]?`<div class="newbox"><b>New tonight</b>${NEW_TONIGHT[n]}</div>`:''}
  ${pending.length?`<div class="bonus"><h3>Pick one bonus</h3>${pending.map(k=>`<button class="choice" data-act="relic" data-arg="${k}"><span><b>${RELICS[k].name}</b><small>${RELICS[k].desc}</small></span></button>`).join('')}</div>`:''}
- <h3>Body</h3><div class="g2">${item('atp','<span>Mitochondria<small>+1 ATP</small></span>',mcost,S.atp<20)}${item('veg','<span>A vegetable<small>+6 vitality</small></span>',12,S.vit<S.vmax)}${item('fix','<span>Urgent care<small>Heals every organ</small></span>',20,KEYS.some(k=>S.organs[k].hurt>0),'wide')}</div>
- <h3>Upgrade organs</h3><p class="s dim">Each level adds a power bar and can unlock choices.</p><div class="g2">${KEYS.map(k=>{const g=S.organs[k],up=g.lvl<MAXLVL;return item('up:'+k,`<span>${ORG[k].n} ${up?`${g.lvl} to ${g.lvl+1}`:g.lvl}${lvBar(g.lvl,up)}</span>`,g.lvl*12,up);}).join('')}</div>
+ <h3>Body</h3><div class="g2">${n<3?'':item('atp','<span>Mitochondria<small>+1 ATP</small></span>',mcost,S.atp<20)}${item('veg','<span>A vegetable<small>+6 vitality</small></span>',12,S.vit<S.vmax)}${item('fix','<span>Urgent care<small>Heals every organ</small></span>',20,KEYS.some(k=>S.organs[k].hurt>0),'wide')}</div>
+ ${n<3?'':`<h3>Upgrade organs</h3><p class="s dim">Each level adds a power bar and can unlock choices.</p><div class="g2">${KEYS.map(k=>{const g=S.organs[k],up=g.lvl<MAXLVL;return item('up:'+k,`<span>${ORG[k].n} ${up?`${g.lvl} to ${g.lvl+1}`:g.lvl}${lvBar(g.lvl,up)}</span>`,g.lvl*12,up);}).join('')}</div>`}
  ${spec.length?`<h3>Specialize, free</h3><p class="s dim">One permanent choice for each organ at level 3 or higher.</p>${spec.map(k=>{const alt=k==='heart'?['swift','35% faster cells']:k==='brain'?['foresight','+1s warning']:['armor','22% less damage'];return `<div class="spec"><b>${ORG[k].n}</b><button class="pick" data-act="perk" data-arg="${k}:output">Overdrive<small>+0.65 power</small></button><button class="pick" data-act="perk" data-arg="${k}:${alt[0]}">${perkName(k,alt[0])}<small>${alt[1]}</small></button></div>`;}).join('')}`:''}
- <h3>Recruit cells</h3><div class="g2 cells">${Object.keys(CELLS).map(k=>item('rec:'+k,`${mini(k)}<span>${CELLS[k].n}<small>${CELLS[k].d}</small></span>`,CELLS[k].cost,S.crew.length<8)).join('')}</div>
+ <h3>Recruit cells</h3><div class="g2 cells">${Object.keys(CELLS).filter(k=>n>=4||k==='macro'||k==='platelet').map(k=>item('rec:'+k,`${mini(k)}<span>${CELLS[k].n}<small>${CELLS[k].d}</small></span>`,CELLS[k].cost,S.crew.length<8)).join('')}</div>
  ${S.relics?.length?`<p class="s dim" style="margin-top:12px">Bonuses you have: ${S.relics.map(k=>RELICS[k].name).join(', ')}.</p>`:''}</div>
  <div class="sfoot"><button class="choice go" data-act="wake" ${pending.length?'disabled':''}>${pending.length?'Pick a bonus first':`Wake Gary up for day ${S.day+1}`}</button></div>`,{cls:'shop',...o});
 }
@@ -1232,7 +1288,7 @@ ACT.buy=id=>{
 };
 ACT.relic=k=>{if(!S.reward?.includes(k))return;S.relics=S.relics||[];S.relics.push(k);RELICS[k].apply();S.reward=[];sfx('reward');shop({keep:true});saveRun();};
 ACT.perk=id=>{const [k,p]=id.split(':');if(!KEYS.includes(k)||S.organs[k].lvl<3||S.perks?.[k])return;S.perks=S.perks||{};S.perks[k]=p;sfx('reward');shop({keep:true});saveRun();};
-ACT.wake=()=>{saveRun();closeModal();startDay();};
+ACT.wake=()=>{if(S.guided)retryDay=JSON.stringify({...S,ev:null,route:[],modal:false,fx:[],pos:{},toast:'',toastT:0});saveRun();closeModal();startDay();};
 
 // ---------- endings ----------
 function endRecord(won){
@@ -1244,8 +1300,8 @@ function endRecord(won){
  return record.achievements.slice(had);
 }
 const runStats=()=>`<p class="dim">Germs destroyed: ${S.kills}. Cells lost: ${S.lost}. Perfect guards: ${S.blocks||0}.</p>`;
-function gameOver(){endRecord(false);S.over=true;S.phase='over';juice.vig=0;banner('Gary has died','','bad');sfx('death');buzz([60,60,60,60,200]);
- openModal(`<div class="day">Day ${S.day} of ${S.maxDay}</div><h2>Gary has died.</h2><p>Cause of death: <b>${CAUSES[S.cause]||'Being Gary'}</b>.<br>Last decision: <b>${S.ev?S.ev.title:'unknown'}</b>.</p>${runStats()}${btn('restart','Find a new Gary','','go')}`,{late:1.6});}
+function gameOver(){const again=S.guided&&retryDay;if(again)clearRun();else endRecord(false);S.over=true;S.phase='over';juice.vig=0;banner('Gary has died','','bad');sfx('death');buzz([60,60,60,60,200]);
+ openModal(`<div class="day">Day ${S.day} of ${S.maxDay}</div><h2>Gary has died.</h2><p>Cause of death: <b>${CAUSES[S.cause]||'Being Gary'}</b>.<br>Last decision: <b>${S.ev?S.ev.title:'unknown'}</b>.</p>${ADVICE[S.cause]?`<div class="newbox"><b>Next time</b>${ADVICE[S.cause]}</div>`:''}${runStats()}${again?btn('retry',`Try day ${S.day} again`,'','go')+btn('restart','Back to the title','','mid'):btn('restart','Find a new Gary','','go')}`,{late:1.6});}
 function win(){const first=!record.wins,got=endRecord(true);S.over=true;S.phase='over';banner('Gary turned 40','','good');sfx('win');
  openModal(`<h2>Gary turned 40.</h2><p>He survived ten days of his own decisions. He has learned absolutely nothing.</p><p class="dim">Vitality left: ${Math.ceil(S.vit)}/${S.vmax}.</p>${runStats()}${got.map(n=>`<p class="gain">Achievement: ${n}</p>`).join('')}${first?'<p class="gain">Midlife Crisis Gary is unlocked.</p>':''}${btn('restart','Do it again','','go')}`,{late:1.6});}
 ACT.restart=()=>{newGame();menu();};
@@ -1258,22 +1314,127 @@ const TIPS={
  inside:k=>['Germs got in',`They damage the ${ORG[k].n} until they're dead. Cells fight them, and so does power in that organ. Nobody can repair it until they're gone.`],
  broken:k=>['A bar broke. It can be fixed',`A red bar can't hold power, but it isn't lost. Once the ${ORG[k].n} has no germs, leave a cell in it to repair it. Platelets are the fastest.`]
 };
-function coach(id,x){seen[id]=1;writeStore('gary-seen',seen);S.paused=true;const [h,t]=TIPS[id](x);$('#coach').innerHTML=`<b>${h}</b>${t}<button>Got it</button>`;$('#coach').classList.add('on');sfx('pause');}
-function coachOff(){$('#coach').classList.remove('on');}
+function coach(id,x){seen[id]=1;writeStore('gary-seen',seen);S.paused=true;const [h,t]=TIPS[id](x);setH($('#coach'),`<b class="h">${h}</b>${t}<button>Got it</button>`);$('#coach').className='on';sfx('pause');}
+function coachOff(){$('#coach').classList.remove('on','teach');}
 function coachCheck(){
+ if(S.lesson)return lessonTick();
  if(!acting()){coachOff();return;}
  if(S.paused)return;
  coachOff();
  const p=S.pend.find(p=>!seen[p.kind]&&p.tmax-p.t>.5),b=KEYS.find(k=>broken(k)),g=S.bugs[0];
  if(p)coach(p.kind,p);else if(g&&!seen.inside)coach('inside',g.loc);else if(b&&!seen.broken)coach('broken',b);
 }
-$('#coach').addEventListener('click',e=>{if(e.target.closest('button')){coachOff();sfx('tap');}});
+$('#coach').addEventListener('click',e=>{if(!S.lesson&&!e.target.closest('[data-next]')&&e.target.closest('button')){coachOff();sfx('tap');}});
+
+// ---------- learning run: one new mechanic a day, taught by doing ----------
+// S.guided marks a learning run. It ends by itself on day 5, and normal runs never enter any of this.
+const UNLOCK={power:2,skill:3,patch:3,vitals:4,surge:4};
+const has=f=>!S.guided||S.day>=UNLOCK[f];
+// Only events whose dangers have been taught by that day.
+const GUIDE_EVENTS={2:['tramp','grill','furniture'],3:['nail','pit','tramp','grill','furniture'],4:['bach','vape','beach']};
+const GUIDE_GAP={1:1,2:1.35,3:1.2,4:1.1};
+let guideOn=!readStore('gary-learned',false),retryDay=null;
+const fighter=()=>S.crew.find(c=>c.k==='macro'&&!c.dest),fixer=()=>S.crew.find(c=>c.k==='platelet'&&!c.dest);
+const bonkRoom=()=>['skin','brain','muscle','liver'].find(k=>S.organs[k].pow<usable(k))||'skin';
+// Each step: t title, b text, at which part of the controls the card may cover (low, mid, high), want the one tap allowed,
+// point what to light up, run lets time pass, on runs once, done moves on by itself, btn moves on by button, skip leaves the step out.
+const LESSONS={
+ first:{day:1,tips:['bug','inside','broken'],steps:[
+  {t:'Keep Gary alive',b:()=>`The red bar is Gary's health. If it runs out, he dies.<br><b>You win each fight by lasting until the timer ends.</b>`,at:'low',btn:'Show me how',point:()=>({meter:'vit'})},
+  {t:'Germs are coming',b:()=>`They're following the green trail to the <b>Gut</b>. ${fighter().name} here is a fighter. <b>Tap ${fighter().name}.</b>`,at:'low',on:()=>{S.pend=[{kind:'bug',room:'gut',bug:'bact',n:1,t:4.5,tmax:5}];S.sel=null;},want:()=>({cell:fighter().id}),point:()=>({chip:fighter().id,room:'gut'}),done:()=>S.sel===fighter()?.id},
+  {t:'Send the fighter',b:()=>`<b>Now tap the Gut</b>, on Gary or on its card.`,at:'low',want:()=>({organ:'gut'}),point:()=>({co:'gut'}),done:()=>S.crew.some(c=>c.k==='macro'&&(c.dest==='gut'||c.loc==='gut'))},
+  {t:'On the way',b:()=>`Cells take about 3 seconds to cross Gary. Getting there first is how you win.`,at:'low',run:1,point:()=>({room:'gut'}),done:()=>bugsAt('gut').length>0},
+  {t:'Fight!',b:()=>`The germ bites the Gut until it's dead. Your fighter wins this one.`,at:'low',run:1,on:()=>hurt('gut',1.2),point:()=>({room:'gut'}),done:()=>!S.bugs.length},
+  {t:'Red means broken, not lost',b:()=>`The Gut has a broken bar. ${fixer().name} is a Platelet, your best repairer. <b>Tap ${fixer().name}.</b>`,at:'low',want:()=>({cell:fixer().id}),point:()=>({chip:fixer().id,room:'gut'}),done:()=>S.sel===fixer()?.id},
+  {t:'Send the repairer',b:()=>`<b>Tap the Gut.</b>`,at:'low',want:()=>({organ:'gut'}),point:()=>({co:'gut'}),done:()=>S.crew.some(c=>c.k==='platelet'&&(c.dest==='gut'||c.loc==='gut'))},
+  {t:'Repairing',b:()=>`Watch the red bar turn green. A cell repairs whatever organ it's standing in, once the germs are gone.`,at:'low',run:1,point:()=>({room:'gut'}),done:()=>S.organs.gut.hurt===0},
+  {t:'Your turn',b:()=>`Fighters go to germs. Platelets go to damage. Two cells beat one. <b>Last 20 seconds and you win.</b><br>The game stops whenever germs appear, so take your time. You can't lose today.`,at:'low',btn:'Start the fight'}
+ ]},
+ power:{day:2,tips:['hit'],steps:[
+  {t:'New today: hits',b:()=>`The red arrow shows what's about to get slammed: the <b>${ORG[S.lesson.room].n}</b>. Cells can't stop hits. <b>Power</b> softens them.`,at:'high',on:()=>{const r=S.lesson.room=bonkRoom();S.pend=[{kind:'hit',room:r,msg:'Practice bonk',dmg:1.5,noDodge:1,t:4,tmax:5}];},btn:'Next',point:()=>({co:S.lesson.room})},
+  {t:'Free up some power',b:()=>`All ${S.atp} power is in use, so borrow some. <b>Tap − under ${ORG[S.lesson.from].n}.</b>`,at:'high',skip:()=>freeATP()>0,on:()=>{S.lesson.from=['gut','liver','immune','skin'].find(k=>S.organs[k].pow>0&&k!==S.lesson.room)||'lungs';},want:()=>({minus:S.lesson.from}),point:()=>({minus:S.lesson.from,room:S.lesson.room}),done:()=>freeATP()>0},
+  {t:'Protect the target',b:()=>`<b>Tap + above ${ORG[S.lesson.room].n}.</b>`,at:'high',on:()=>{S.lesson.base=S.organs[S.lesson.room].pow;},want:()=>({plus:S.lesson.room}),point:()=>({plus:S.lesson.room,room:S.lesson.room}),done:()=>S.organs[S.lesson.room].pow>S.lesson.base},
+  {t:'Here it comes',b:()=>`Brace yourself.`,at:'high',run:1,on:()=>{const p=S.pend[0];if(p){S.lesson.took=hitDamage(p);S.lesson.full=p.dmg*(1-Math.min(.5,ep('muscle')*.08));}},point:()=>({room:S.lesson.room}),done:()=>!S.pend.length},
+  {t:'That helped',b:()=>`The ${ORG[S.lesson.room].n} lost ${f1(S.lesson.took||0)} of a bar. With no power it would have lost ${f1(S.lesson.full||0)}.<br><b>Keep moving power to the next target.</b>`,at:'high',btn:'Start the fight'}
+ ]},
+ skill:{day:3,tips:[],steps:[
+  {t:'New today: cell skills',b:()=>`A weak germ is in the ${ORG[fighter().loc].n} with ${fighter().name}. <b>Tap ${fighter().name}.</b>`,at:'mid',skip:()=>!fighter(),on:()=>{S.sel=null;const c=fighter();spawnBug('bact',c.loc,true);S.bugs[S.bugs.length-1].hp=30;},want:()=>({cell:fighter().id}),point:()=>({chip:fighter().id,room:fighter().loc}),done:()=>S.sel===fighter()?.id},
+  {t:'Use the skill',b:()=>`<b>Tap Devour.</b> It eats a weak germ in one bite.`,at:'mid',skip:()=>!fighter(),want:()=>({skill:1}),point:()=>({dock:'abilityBtn',room:fighter().loc}),done:()=>S.crew.some(c=>c.cd>0)},
+  {t:'Patch is new too',b:()=>`Skills recharge, and each kind of cell has its own.<br><b>Patch</b> repairs one bar right away, once per fight. Tap a damaged organ, then Patch.`,at:'mid',btn:'Start the fight',point:()=>({dock:'patch'})}
+ ]},
+ vitals:{day:4,tips:[],steps:[
+  {t:'New today: oxygen and toxins',b:()=>`<b>Blue is oxygen.</b> Keep 2 power in the Lungs to hold it steady.<br><b>Green is toxins.</b> The Liver clears them. Keep them under half.`,at:'low',btn:'Next',point:()=>({meter:'o2',meter2:'tox'})},
+  {t:'In trouble? Surge',b:()=>`<b>Surge</b> gives you 2 extra power for 8 seconds, once per fight. Save it for when several things go wrong.<br>That's every basic. Good luck to Gary.`,at:'mid',btn:'Start the fight',point:()=>({dock:'boost'})}
+ ]}
+};
+const lessonStep=()=>S.lesson&&LESSONS[S.lesson.id].steps[S.lesson.i];
+function startLesson(){
+ if(!S.guided)return false;
+ const id=Object.keys(LESSONS).find(k=>LESSONS[k].day<=S.day&&!S.taught.includes(k));
+ if(!id)return false;
+ S.lesson={id,i:0,on:0};return true;
+}
+function nextStep(){const L=LESSONS[S.lesson.id];do S.lesson.i++;while(L.steps[S.lesson.i]?.skip?.());S.lesson.on=0;if(S.lesson.i>=L.steps.length)endLesson();else sfx('ready');}
+function endLesson(){
+ const id=S.lesson.id;S.taught.push(id);S.lesson=null;S.pend=[];S.bugs=[];S.sel=null;S.selOrg=null;S.toastT=0;
+ if(id==='first')repair('gut',9);
+ for(const t of LESSONS[id].tips)seen[t]=1;writeStore('gary-seen',seen);
+ coachOff();S.paused=false;sfx('resume');saveRun();
+}
+// During a lesson only the tap being taught does anything. A wrong tap makes the card wiggle.
+function lessonBlocks(kind,arg){
+ if(!S.lesson)return false;
+ const w=lessonStep()?.want?.();if(w&&w[kind]===arg)return false;
+ const c=$('#coach');c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge');return true;
+}
+function lessonTick(){
+ if(!acting()){coachOff();return;}
+ let st=lessonStep();
+ if(S.lesson.i===0&&!S.lesson.on&&st.skip?.())return nextStep();
+ if(!S.lesson.on){S.lesson.on=1;st.on?.();}
+ if(st.done?.())return nextStep();
+ S.paused=!st.run;
+ const c=$('#coach');
+ setH(c,`<span class="sk" data-skip role="button" tabindex="0">Skip lesson</span><b class="h">${st.t}</b><div>${st.b()}</div>${st.btn?`<button data-next>${st.btn}</button>`:''}`);
+ if(c.dataset.at!==st.at||!c.classList.contains('on')){c.dataset.at=st.at;c.className='on teach '+st.at;}
+}
+// What to light up: the lesson's target, or on learning days the most useful next move.
+function pointers(){
+ if(S.lesson)return acting()?lessonStep()?.point?.()||{}:{};
+ return S.guided&&acting()?nextMove():{};
+}
+function nextMove(){
+ const todo=KEYS.map(k=>{const [c,,,ok]=organNeed(k);if(!c||ok)return null;const p=S.pend.filter(p=>p.room===k).sort((a,b)=>a.t-b.t)[0];return {k,c,rank:c==='in'?3:p?p.t/10:c==='brk'?5:9};}).filter(Boolean).sort((a,b)=>a.rank-b.rank);
+ for(const {k,c} of todo){
+  if(c==='hit'){
+   if(!has('power')||S.organs[k].pow>=usable(k))continue;
+   if(freeATP()>0)return {plus:k,room:k};
+   const from=['gut','immune','liver','skin','muscle','brain','lungs','heart'].find(d=>d!==k&&S.organs[d].pow>(d==='heart'?1:d==='lungs'&&has('vitals')?2:0)&&!S.pend.some(p=>p.room===d));
+   if(from)return {minus:from,room:k};
+   continue;
+  }
+  if(S.sel)return {co:k};
+  const idle=S.crew.filter(x=>!x.dest&&x.loc!==k&&x.hp>CELLS[x.k].hp*.3&&!bugsAt(x.loc).length&&!S.pend.some(p=>p.kind==='bug'&&p.room===x.loc&&crewAt(x.loc).length<2));
+  const want=c==='brk'?['platelet','stem','macro','tcell']:['tcell','macro','stem','platelet'];
+  const x=idle.sort((a,b)=>want.indexOf(a.k)-want.indexOf(b.k))[0];
+  if(x)return {chip:x.id,room:k};
+ }
+ return {};
+}
+ACT.learn=()=>{
+ ACT.variant('classic',1);
+};
+ACT.skipLearn=()=>{guideOn=false;sfx('select');menu();mc.classList.remove('pop');};
+ACT.wantLearn=()=>{guideOn=true;sfx('select');menu();mc.classList.remove('pop');};
+// Dying while learning costs the day, not the run.
+ACT.retry=()=>{const t=S.taught;S=JSON.parse(retryDay);S.taught=t;S.lesson=null;S.ev=null;closeModal();startDay();};
+$('#coach').addEventListener('click',e=>{if(!S.lesson)return;if(e.target.closest('[data-next]'))nextStep();else if(e.target.closest('[data-skip]'))endLesson();});
 
 // ---------- input ----------
 mc.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(['toMenu','helpBack','instructions','records','confirmNew'].includes(b.dataset.act))sfx('page');ACT[b.dataset.act](b.dataset.arg);});
 for(const side in CARDS)$('#'+side).addEventListener('click',e=>{const b=e.target.closest('.co');if(b)organTap(b.dataset.k);});
 $('#crew').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)cellTap(+c.dataset.id);});
-$('#power').addEventListener('click',e=>{const c=e.target.closest('.pc');if(!c)return;const k=c.dataset.k,b=e.target.closest('.pb');if(b){power(k,+b.dataset.d);if(!S.sel)S.selOrg=k;}else organTap(k);});
+$('#power').addEventListener('click',e=>{const c=e.target.closest('.pc');if(!c)return;const k=c.dataset.k,b=e.target.closest('.pb');if(b){power(k,+b.dataset.d);if(!S.sel&&!S.lesson)S.selOrg=k;}else organTap(k);});
 $('#pauseBtn').addEventListener('click',togglePause);$('#speedBtn').addEventListener('click',cycleSpeed);$('#menuBtn').addEventListener('click',pauseMenu);
 $('#abilityBtn').addEventListener('click',useAbility);$('#boost').addEventListener('click',useSurge);$('#patch').addEventListener('click',usePatch);
 document.addEventListener('keydown',e=>{

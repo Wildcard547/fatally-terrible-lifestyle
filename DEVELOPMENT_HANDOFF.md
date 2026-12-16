@@ -38,6 +38,31 @@ He couldn't tell where germs were going, didn't know whether a red bar could be 
 
 **Please keep:** warnings must stay well above `travelTime()`, and any new threat type needs a visible route to its target. `smoke.js` checks the warning time.
 
+## Second playtest: a first-time player (Dec 15, 2026)
+A first-time player gave up during the first fight. There was too much at once, no explanation, and she "didn't know which direction to go in to win or improve her odds."
+
+**Learning run.** First-time players see one Play button, which starts it. Everyone else can pick it with "Teach me one day at a time". It ends by itself on day 5.
+
+| Day | Taught by doing | Unlocked that night |
+|---|---|---|
+| 1 | Sending a fighter, repairing, how you win. Can't be lost | Recruiting Macrophages and Platelets |
+| 2 | Hits, moving power | Organ upgrades, ATP |
+| 3 | Cell skill, Patch | First bonus, T-Cells, Stem Cells |
+| 4 | Oxygen, toxins, Surge | Specializations |
+| 5 | Full game | |
+
+- **Lessons** are data in `LESSONS`: each step has its text, the one tap it allows (`want`), what to light up (`point`) and when it's finished (`done`). Other taps do nothing. Each lesson can be skipped, and leaving mid-lesson resumes on the same step.
+- **Unlocks** are in `UNLOCK`, checked with `has('power')` and so on. A new mechanic needs an entry there and a lesson. `GUIDE_EVENTS` lists the events allowed each day, so nothing untaught turns up.
+- **Next move:** after each lesson, the most useful tap pulses (`nextMove()`). Learning runs only.
+- **Easier on learners:** germs bite cells at 55%, threats are further apart, only one comes at a time through day 2, and the game pauses when one appears. Dying on days 2 to 4 retries that day.
+- **Normal runs use none of this.** Their digest is unchanged.
+
+**Better advice in every run**
+- Cards now say `send 2 cells` or `send 1 more`. Germs usually arrive in pairs and one cell loses to two, but the cards used to say `send a cell`.
+- The death screen says what to try next time.
+
+**Results:** bots that only follow the highlights, or play at human speed, reach day 5 every time with 4 or 5 cells. Playing on at human speed they win about 90% of runs, against 59% for a normal Classic run. Bots can't tell us whether the lessons are clear to a person, so watch a new player without helping.
+
 ## Mechanics on this branch (ChatGPT; pacing since changed, see above)
 - Four active cell abilities with simulation-time cooldowns.
 - Five starting Garys. Midlife Crisis unlocks after a win.
@@ -92,10 +117,10 @@ Still one file. The `originalX` override layers are merged into single functions
 ## Tests
 ```
 npm i --no-save playwright && npx playwright install chromium
-node tests/smoke.js        # 151 checks, about a minute (OLD_REF=origin/main adds the upgrade check)
+node tests/smoke.js        # 177 checks, about a minute (OLD_REF=origin/main adds the upgrade check)
 node tests/balance.js 60   # win rates and the digest
 ```
-`smoke.js` covers real taps from menu to day 2, every choice in every event, abilities, variants, bonuses, specializations, save and resume, endings, keyboard, 12 screen sizes, sound levels, offline play and the upgrade from an older version. Without `OLD_REF` it runs one check fewer. `V=1` lists every check.
+`smoke.js` covers real taps from menu to day 2, every choice in every event, abilities, variants, bonuses, specializations, save and resume, the whole learning run, endings, keyboard, 12 screen sizes, sound levels, offline play and the upgrade from an older version. Without `OLD_REF` it runs one check fewer. `V=1` lists every check.
 
 If you change a rule on purpose, the digest will change. Record the new one here.
 
@@ -131,9 +156,9 @@ Fast, experienced players may now find it easy. If so, add difficulty through de
 
 ## Roadmap (not implemented)
 - Second specialization tier at level 5, more distinct organ trees, cell combos, new cell classes.
-- Full tutorial, multi-phase boss, mid-campaign boss, event chains, alternate starts.
+- Multi-phase boss, mid-campaign boss, event chains, alternate starts.
 - Seeded daily challenges (the simulation already runs from a seeded `Math.random`), richer obituary and memorial, more unlocks, saves on event screens.
 - Split the single file into modules. The tests above make this safer now.
 - Music.
 
-Suggested next step: Matt plays the new pacing, then balance items 1, 2 and 4, then event-screen saves.
+Suggested next step: a new player tries the learning run, then balance items 1, 2 and 4, then event-screen saves.

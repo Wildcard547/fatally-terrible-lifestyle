@@ -19,6 +19,10 @@ HOW TO PLAY IT
     Once hosted, "Add to Home Screen" installs it full-screen with Gary as the icon,
     and it keeps working offline.
 
+NEW PLAYERS
+  The Play button starts a learning run that adds one new thing a day. Day 1 is a
+  lesson you can't lose. Day 5 onward is the full game.
+
 CONTROLS
   + / -            Move ATP power in or out of an organ (bottom of the screen)
   Tap a cell       Select it, in the roster or on Gary, then tap an organ to send it
