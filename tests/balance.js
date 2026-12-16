@@ -5,7 +5,7 @@ const N=+process.argv[2]||60,SKILLS=(process.argv[3]||'passive,human,basic,good'
 function play({seed,variant,skill}){
  __seed(seed);const g=__g,{KEYS}=g;g.record={runs:0,wins:1,best:0,blocks:0,discoveries:[],achievements:[]};
  if(variant==='learn')g.ACT.learn();else g.ACT.variant(variant);let S=g.S;const trail=[],stat={bugs:0,met:0};
- const give=k=>{if(g.freeATP()<=0){const c=KEYS.filter(x=>x!==k&&S.organs[x].pow>(x==='heart'||x==='lungs'?1:0)&&!S.pend.some(p=>p.room===x)).sort((a,b)=>want(a)-want(b)||S.organs[b].pow-S.organs[a].pow)[0];if(!c)return false;g.setPow(c,-1);}const b=S.organs[k].pow;g.setPow(k,1);return S.organs[k].pow>b;};
+ const give=k=>{if(k===window.__neglect)return false;if(g.freeATP()<=0){const c=KEYS.filter(x=>x!==k&&S.organs[x].pow>(x==='heart'||x==='lungs'?1:0)&&!S.pend.some(p=>p.room===x)).sort((a,b)=>want(a)-want(b)||S.organs[b].pow-S.organs[a].pow)[0];if(!c)return false;g.setPow(c,-1);}const b=S.organs[k].pow;g.setPow(k,1);return S.organs[k].pow>b;};
  const want=k=>{let w={heart:3,lungs:S.o2<60?6:3,brain:1.5,immune:S.bugs.length?3:1,liver:S.tox>30?5:1.5,gut:1,muscle:.6,skin:.7}[k];if(g.bugsAt(k).length)w+=2;return w-S.organs[k].pow*.9;};
  // A person: one action every 1.5s, needs 1s to notice a threat, never pauses.
  const free=()=>S.crew.filter(c=>!c.dest&&!g.bugsAt(c.loc).length);
@@ -13,6 +13,10 @@ function play({seed,variant,skill}){
  const human=n=>{
   for(const p of S.pend)if(p.kind==='bug'&&p.t<=.051){stat.bugs++;if(g.crewAt(p.room).length)stat.met++;}
   if(n%30)return;
+  const use=window.__use||'',press=q=>document.querySelector(q).click();
+  if(use.includes('surge')&&!S.surgeUsed&&(S.pend.length>=2||S.o2<35||S.tox>55)){press('#boost');return;}
+  if(use.includes('patch')&&!S.patchUsed){const k=KEYS.find(k=>S.organs[k].hurt>=1);if(k){S.sel=null;S.selOrg=k;press('#patch');S.selOrg=null;return;}}
+  if(use.includes('skill'))for(const c of S.crew){if(c.dest||c.cd>0)continue;const bs=g.bugsAt(c.loc),o=S.organs[c.loc];if(c.k==='tcell'&&bs.length||c.k==='macro'&&bs.length&&Math.min(...bs.map(b=>b.hp))<=35||c.k==='platelet'&&o.hurt>=1||c.k==='stem'&&o.hurt>=.5){S.sel=c.id;press('#abilityBtn');S.sel=null;return;}}
   if(S.organs.heart.pow===0&&give('heart'))return;
   if(S.o2<45&&S.organs.lungs.pow<g.usable('lungs')&&give('lungs'))return;
   if(S.tox>45&&S.organs.liver.pow<g.usable('liver')&&give('liver'))return;
@@ -21,11 +25,13 @@ function play({seed,variant,skill}){
    if(S.organs[p.room].pow<Math.min(g.usable(p.room),3)&&give(p.room))return;}
   for(const k of KEYS)if(g.bugsAt(k).length&&!S.crew.some(c=>(c.dest||c.loc)===k)){const c=free()[0];if(c){go(c,k);return;}}
   for(const k of KEYS.slice().sort((a,b)=>S.organs[b].hurt-S.organs[a].hurt))if(S.organs[k].hurt>.4&&!g.bugsAt(k).length&&!S.crew.some(c=>(c.dest||c.loc)===k)){const c=free().find(c=>S.organs[c.loc].hurt<.1);if(c){go(c,k);return;}}
-  const b=KEYS.filter(k=>S.organs[k].pow<g.usable(k))[0];if(b&&g.freeATP()>0)g.setPow(b,1);
+  const b=KEYS.filter(k=>k!==window.__neglect&&S.organs[k].pow<g.usable(k))[0];if(b&&g.freeATP()>0)g.setPow(b,1);
  };
  // A first-timer: does only what the game lights up, one tap every 1.2s.
  const follow=n=>{if(n%24)return;const m=g.nextMove();if(m.plus)g.setPow(m.plus,1);else if(m.minus)g.setPow(m.minus,-1);else if(m.co)g.organTap(m.co);else if(m.chip){S.sel=m.chip;g.organTap(m.room);S.selOrg=null;}};
  const days=[];
+ // NEGLECT=organ: leave one organ without power all game, to see how much it matters.
+ const off=window.__neglect;if(off)S.organs[off].pow=0;
  let guard=0;
  while(!S.over&&guard++<400){
   if(variant==='learn'&&S.day>=5){if(g.learnOnly)break;skill='human';}
@@ -61,7 +67,7 @@ function play({seed,variant,skill}){
     for(let i=0;i<12;i++){const n=S.nutr;const L=k=>S.organs[k].lvl;
      const buy=S.vit<15?'veg':S.crew.length<5?'rec:macro':S.atp<12?'atp':L('immune')<3?'up:immune':L('brain')<3?'up:brain':L('liver')<3?'up:liver':S.atp<16?'atp':L('heart')<4?'up:heart':S.crew.length<7?'rec:tcell':'atp';
      g.ACT.buy(buy);if(S.nutr===n)break;}
-    while(g.freeATP()>0){const b=KEYS.filter(k=>S.organs[k].pow<g.usable(k)).sort((a,b)=>want(b)-want(a))[0];if(!b)break;g.setPow(b,1);}
+    while(g.freeATP()>0){const b=KEYS.filter(k=>k!==window.__neglect&&S.organs[k].pow<g.usable(k)).sort((a,b)=>want(b)-want(a))[0];if(!b)break;g.setPow(b,1);}
    }
    g.ACT.wake();
   }else break;
@@ -71,6 +77,8 @@ function play({seed,variant,skill}){
 (async()=>{const b=await pw.chromium.launch();const c=await b.newContext({serviceWorkers:'block'});await serve(c,{seed:1});const p=await c.newPage();p.on('pageerror',e=>{console.log('PAGE ERROR',e.message);process.exitCode=1;});
  await p.goto('http://game.test/');await p.waitForFunction(()=>window.__g);await p.addStyleTag({content:'#app,#modal{display:none!important}'});const all=[]; // no layout work, much faster
  if(process.env.PACE)await p.evaluate(o=>Object.assign(__g.PACE,o),JSON.parse(process.env.PACE));
+ if(process.env.USE)await p.evaluate(k=>window.__use=k,process.env.USE);
+ if(process.env.NEGLECT)await p.evaluate(k=>window.__neglect=k,process.env.NEGLECT);
  for(const skill of SKILLS.filter(x=>x!=='learn'))for(const variant of ['classic','gym','office','foodie','crisis']){const rs=await p.evaluate(`(()=>{const play=${play};const o=[];for(let i=0;i<${N};i++)o.push(play({seed:1000+i*7,variant:'${variant}',skill:'${skill}'}));return o;})()`);
   all.push(rs);const w=rs.filter(r=>r.win).length,cs={};rs.forEach(r=>{if(r.cause)cs[r.cause]=(cs[r.cause]||0)+1;});
   console.log(skill.padEnd(8),variant.padEnd(8),`win ${(w/N*100).toFixed(0)}%`.padEnd(9),`avg day ${(rs.reduce((a,r)=>a+r.day,0)/N).toFixed(1)}`,`guards ${(rs.reduce((a,r)=>a+r.blocks,0)/N).toFixed(1)}`,JSON.stringify(cs),skill==='human'?`cell there in time ${Math.round(100*rs.reduce((a,r)=>a+r.stat.met,0)/Math.max(1,rs.reduce((a,r)=>a+r.stat.bugs,0)))}%`:'',rs.some(r=>r.trail.includes('STUCK'))?'STUCK!':'');}

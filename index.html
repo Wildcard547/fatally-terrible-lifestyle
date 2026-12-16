@@ -40,7 +40,7 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 #app{max-width:540px;height:100vh;height:100dvh;margin:0 auto;display:grid;gap:5px;
  padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto;
- grid-template-areas:"top" "meters" "board" "crew" "info" "dock" "atp" "power"}
+ grid-template-areas:"top" "meters" "board" "info" "crew" "dock" "atp" "power"}
 #build{display:none;grid-area:build}
 
 /* header */
@@ -76,12 +76,11 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 @keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}}
 .ov{pointer-events:none}
 #vig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(75% 65% at 50% 50%,transparent 45%,#ff2038 130%)}
-#paused{background:var(--atp);color:#2a1603;font:700 14px 'Pixelify Sans',sans-serif;border-radius:4px;padding:3px 8px;pointer-events:none;display:none}
-#board.paused #paused{display:block}
+#crisisT,#paused{flex:none}#paused{background:var(--atp);color:#2a1603;font:700 13px/1.2 Rubik,sans-serif;border-radius:4px;padding:1px 7px;display:none}#app.halt #paused{display:block}
 /* organ cards: the readable name, state and tap target for each organ, joined to it by a line. measure() sets the variables */
 .cos{position:absolute;top:5px;bottom:5px;width:var(--cw,92px);display:flex;flex-direction:column;gap:4px;pointer-events:none}
 #coL{left:var(--cx,5px)}#coR{right:var(--cx,5px)}
-.co{--c:#80485a;pointer-events:auto;position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;height:clamp(42px,calc((100% - 12px)/4),68px);padding:1px 6px 2px;border:2px solid var(--c);border-radius:7px;background:#1f0c14f0;text-align:left;overflow:hidden;line-height:1.1}
+.co{--c:#80485a;pointer-events:auto;position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;width:100%;height:clamp(42px,calc((100% - 12px)/4),53px);padding:0 6px 2px;border:2px solid var(--c);border-radius:7px;background:#1f0c14f0;text-align:left;overflow:hidden;line-height:1.1}
 .co:nth-child(3){margin-top:auto}
 .co>*{pointer-events:none;white-space:nowrap}
 .co b{font-size:15px;font-weight:700}
@@ -92,11 +91,8 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 .co.hit{--c:#ff7c88;background:#4d0e1af5}.co.bug{--c:var(--germ);background:#1d3a10f5}.co.guard{--c:var(--atp);background:#42320af5}
 .co.in{--c:var(--germ);border-color:var(--bad);background:#3b121bf5}.co.brk{--c:#ff8d98}.co.fix{--c:var(--pow)}
 .co.sel{border-color:var(--atp);box-shadow:0 0 0 1px var(--atp)}.co.tgt{border-color:var(--blue);border-style:dashed}.co.tgt:not(.hit,.bug,.guard,.in){background:#123049f5}
+.co em{position:absolute;right:3px;top:3px;font:700 11px/15px Rubik,sans-serif;background:var(--germ);color:#10260a;border-radius:4px;padding:0 4px}.co em:empty{display:none}.co u{text-decoration:none}
 .co .tm{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--c);transform-origin:left;transform:scaleX(0)}
-#feed{position:absolute;left:calc(var(--cw,92px) + var(--cx,5px) + 4px);right:calc(var(--cw,92px) + var(--cx,5px) + 4px);bottom:6px;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
-#alert,#toast{font-size:13px;line-height:1.25;border-radius:6px;padding:5px 10px;background:#0a0306e6;text-align:center;max-width:100%}
-#alert{background:#7d0f1e;color:#fff;font-weight:700;animation:pulse 1s infinite}
-#alert:empty,#toast:empty{display:none}
 #banner{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;background:#0a0306d9;border-block:3px solid var(--atp);padding:8px 10px;display:none;font:700 26px/1.05 'Pixelify Sans',Rubik,sans-serif;color:var(--atp)}
 #banner small{display:block;font:500 13px Rubik,sans-serif;color:var(--ink);margin-top:3px}
 #banner.on{display:block;animation:sweep 1.5s both}
@@ -118,10 +114,14 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 #crew.many .chip svg{width:22px;height:22px}#crew.many .chip span{flex:none;max-width:100%;font-size:0;line-height:0}#crew.many .chip small{font-size:10.5px;line-height:12px}
 .empty{align-self:center;color:var(--dim)}
 
-/* context line */
-#info{grid-area:info;height:34px;display:flex;align-items:center;font-size:12.5px;line-height:1.25;color:var(--dim);padding:0 3px;overflow:hidden}
-#info b{color:var(--ink)}#info.cell b{color:var(--blue)}#info.organ b{color:var(--atp)}
-
+/* message row: the only place text about the game appears. It has its own space and never sits on Gary */
+#msg{grid-area:info;height:36px;display:flex;align-items:center;gap:8px;padding:0 3px}
+#info{flex:1;max-height:100%;overflow:hidden;font-size:13px;line-height:1.22;color:var(--dim)}
+#info b{color:var(--ink)}#info.cell b{color:var(--blue)}#info.organ b{color:var(--atp)}#info.toast{color:var(--ink);font-weight:500}
+#info.alert{color:#fff;font-weight:700;background:#a3142a;border-radius:6px;padding:6px 10px;animation:pulse 1s infinite}
+#atpTxt{flex:none;display:grid;grid-template-columns:auto auto;column-gap:4px;align-items:center;font:500 11px/1.05 Rubik,sans-serif;color:var(--dim)}
+#atpTxt .ic{grid-row:1/3;width:18px;height:18px}#atpTxt b{font-size:16px;color:var(--ink)}#atpTxt.some b{color:var(--atp)}
+#msg.deny #atpTxt{animation:shake .3s}#msg.deny #atpTxt b{color:var(--bad)}
 /* first-time tips: each shows once, and pauses the game */
 /* sits over the controls, never over Gary: the tip is about what's lit up on him */
 #coach{grid-area:crew-start/crew-start/power-end/power-end;align-self:start;z-index:3;display:none;box-shadow:0 6px 24px #000;background:#fff4d6;color:#2a1603;border:3px solid var(--atp);border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.35}
@@ -131,7 +131,7 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 #coach.teach button{margin-top:6px}#coach.high.teach{font-size:14px}
 #app.mini .co small{display:none}
 @media(max-height:620px) and (max-width:559px){#coach.high.teach{min-height:104px;font-size:13px;padding:6px 10px;line-height:1.28}#coach.high .h{font-size:16px}#coach.high button{min-height:38px;margin-top:4px}#coach.high .sk{top:2px}}
-#app.tight .co{gap:0;line-height:1.02;padding-bottom:3px}#app.tight .co b{font-size:13.5px}#app.tight :is(.co span,.co small){font-size:11px}
+#app.tight .co{gap:0;line-height:1;padding-bottom:1px}#app.tight .co b{font-size:13px}#app.tight :is(.co span,.co small){font-size:11px}
 #coach.teach{align-self:stretch;display:flex;flex-direction:column;justify-content:center;font-size:15px;animation:none;box-shadow:none}
 #coach.low,#coach.mid{grid-area:dock-start/crew-start/power-end/power-end}#coach.low{min-height:172px}#coach.mid{grid-area:atp-start/crew-start/power-end/power-end}#coach.high{grid-area:crew-start/crew-start/dock-end/dock-end;min-height:146px}
 #app.lesson:has(#coach.low.on) :is(#dock,#atp,#power),#app.lesson:has(#coach.high.on) :is(#crew,#dock),#app.lesson:has(#coach.mid.on) :is(#atp,#power){visibility:hidden}
@@ -140,12 +140,12 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 /* the one thing to tap pulses; during lessons the rest steps back */
 .point{outline:4px solid var(--atp);outline-offset:-1px;animation:point .55s infinite alternate!important;z-index:2}
 @keyframes point{to{outline-offset:2px;filter:brightness(1.45)}}
-.pb.point{background:var(--atp)!important;color:#2a1603!important;outline-offset:-4px;outline-color:#fff0b8;animation:none!important;font-size:27px;font-weight:700}#app.lesson #feed{display:none}
+.pb.point{background:var(--atp)!important;color:#2a1603!important;outline-offset:-4px;outline-color:#fff0b8;animation:none!important;font-size:27px;font-weight:700}#app.lesson.no-power #msg{display:none}
 .about{box-shadow:0 0 0 2px var(--c)}
 #app.lesson :is(.co:not(.point,.about),.chip:not(.point),.pc:not(:has(.point))),#app.lesson .db:not(.point),#app.lesson .m:not(.point){opacity:.38}
 .co.away{visibility:hidden}
 /* learning days hide what hasn't been introduced */
-#app.no-power :is(#atp,#power,#speedBtn,#nutTxt){display:none}#app.no-skill #abilityBtn,#app.no-patch #patch,#app.no-surge #boost{display:none}
+#app.no-power :is(#atp,#atpTxt,#power,#speedBtn,#nutTxt){display:none}#app.no-skill #abilityBtn,#app.no-patch #patch,#app.no-surge #boost{display:none}
 #app.no-vitals #meters{grid-template-columns:1fr}#app.no-vitals .m:not([data-n=Vitality]){display:none}#app.no-vitals .m[data-n=Vitality]::before{content:"Gary's health"}
 #app.d1 #pauseBtn{font-size:20px}
 .newbox{background:#3d2f0c;border:2px solid var(--atp);border-radius:8px;padding:8px 11px;margin:8px 0;font-size:14px}.newbox b{display:block;color:var(--atp)}
@@ -164,11 +164,8 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 #pauseBtn.go{background:var(--atp);border-color:#fff0b8;color:#2a1603}#pauseBtn.go kbd{color:inherit}
 
 /* reactor and power columns */
-#atp{grid-area:atp;display:flex;align-items:center;gap:7px;height:16px;font:700 12px Rubik,sans-serif}
-#atpbar{flex:1;display:flex;gap:2px;height:9px}
+#atp{grid-area:atp;height:6px}#atpbar{display:flex;gap:2px;height:6px}
 #atpbar i{flex:1;background:#3f7a46;border-radius:1px}#atpbar i.free{background:var(--atp);box-shadow:0 0 6px #ffd54a88}
-#atpTxt{color:var(--dim);white-space:nowrap}#atpTxt.some{color:var(--atp)}
-#atp.deny{animation:shake .3s}#atp.deny #atpTxt{color:var(--bad)}
 #power{grid-area:power;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
 .pc{position:relative;display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--line);border-radius:6px;overflow:hidden}
 .pb{height:var(--pb);border:0;background:#341b27;font-size:21px;font-weight:500;line-height:1;padding:0}
@@ -186,7 +183,7 @@ h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700}
 .pc.inf{border-color:#c93a49}.pc.inf .pcm{background:#3b121b}
 .pc.whit{border-color:var(--bad);animation:whit .4s infinite alternate}.pc.wbug{border-color:var(--germ);animation:wbug .4s infinite alternate}.pc.wguard{border-color:var(--atp);background:#4d3a0a}
 @keyframes whit{to{background:#7a1826}}@keyframes wbug{to{background:#2f5a1c}}
-.stt{height:16px;width:100%;font:700 10.5px/16px Rubik,sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap;overflow:hidden;color:var(--dim)}
+.stt{height:16px;width:100%;font:700 11px/16px Rubik,sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap;overflow:hidden;color:var(--dim)}
 .stt.hit{background:var(--bad);color:#fff}.stt.bug{background:var(--germ);color:#10260a}.stt.guard{background:var(--atp);color:#2a1603}
 .stt.in{color:var(--germ)}.stt.brk{color:#ff8d98}.stt.fix{color:var(--pow)}
 kbd{display:none;font:500 11px Rubik,sans-serif;color:var(--dim)}
@@ -249,15 +246,9 @@ body.menu #modal{background:none;top:40vh;top:40dvh;padding-top:0;align-items:fl
 .var.on{border-color:var(--atp);color:var(--atp);background:#4a2c12}.var.lock{color:#a98a95;background:#1b0c12}
 #vdesc{min-height:36px}
 
-@media(max-width:559px),(min-width:600px) and (max-aspect-ratio:1/1){
- /* portrait: the context line floats over Gary's shoes, so he gets its space */
- #app{grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;grid-template-areas:"top" "meters" "board" "crew" "dock" "atp" "power"}
- #info{grid-area:board;align-self:end;margin:7px calc(var(--cw,92px) + var(--cx,5px) + 6px);text-align:center;justify-content:center;z-index:1;height:auto!important;min-height:0;padding:5px 9px;background:#0a0306ee;border:1px solid var(--line);border-radius:6px;pointer-events:none}
- #info:empty{display:none}#app.talk #feed{display:none}#app.talk.shout #feed{display:flex}#app.talk.shout #info{display:none}
-}
-@media(max-width:374px){.pcn{font-size:10.5px;letter-spacing:-.4px}}
-@media(max-width:345px){.stt{font-size:8.5px;letter-spacing:-.5px}.db{font-size:13px}.db small{font-size:10px}#pauseBtn{font-size:14px}.pcn{font-size:9.5px;letter-spacing:-.5px}.co b{font-size:13px}.co span,.co small{font-size:11px}}
-@media(max-height:620px) and (max-width:699px){.co{gap:0;line-height:1.02;padding-bottom:3px}.co b{font-size:13.5px}.co span,.co small{font-size:11px}.co .tm{height:3px}#app{gap:4px}:root{--piph:38px}.top{height:40px}.hb{height:40px}.db{height:46px}#info{height:31px;font-size:12px}}
+@media(max-width:374px){.pcn{font-size:11px;letter-spacing:-.5px}}
+@media(max-width:345px){.co u{display:none}.stt{font-size:10px;letter-spacing:-.6px}.db{font-size:13px}.db small{font-size:10.5px;letter-spacing:-.2px}#pauseBtn{font-size:14px}.pcn{font-size:10px;letter-spacing:-.7px}.co b{font-size:13px}.co span,.co small{font-size:11px}}
+@media(max-height:620px) and (max-width:699px){.co{gap:0;line-height:1;padding:0 5px 1px}.co b{font-size:13px}.co span,.co small{font-size:11px}.co .tm{height:2px}#app{gap:4px}:root{--piph:25px;--pb:38px}#crew .chip{height:42px}#crew{min-height:42px}.top{height:40px}.hb{height:40px}.db{height:44px}#msg{height:30px}#info{font-size:12.5px}}
 @media(min-width:700px) and (min-aspect-ratio:1/1){
  :root{--piph:64px;--pb:42px}
  #app{max-width:1180px;gap:7px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));grid-template-columns:minmax(0,1fr) minmax(360px,440px);grid-template-areas:"top top" "meters meters" "board build" "board crew" "board info" "board dock" "board atp" "board power"}
@@ -265,7 +256,7 @@ body.menu #modal{background:none;top:40vh;top:40dvh;padding-top:0;align-items:fl
  #build h3{margin:0;font-size:16px;color:var(--atp)}#build p{margin:2px 0 0;font-size:13px;color:var(--dim)}
  #log{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:8px}#log div:first-child{color:var(--ink)}
  
- .pcn{font-size:12.5px}.co{height:clamp(42px,calc((100% - 12px)/4),80px);padding:2px 9px 4px}.co b{font-size:17px}.co span,.co small{font-size:13.5px}#info{height:36px;font-size:13px}.mt{height:14px}#meters{font-size:13px;gap:14px}
+ .pcn{font-size:12.5px}.co{height:clamp(42px,calc((100% - 12px)/4),80px);padding:2px 9px 4px}.co b{font-size:17px}.co span,.co small{font-size:13.5px}#msg{height:38px}.mt{height:14px}#meters{font-size:13px;gap:14px}
  #crew.many{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
  #crew.many .chip{flex-direction:row;gap:4px;padding:2px 5px 6px}#crew.many .chip svg{width:26px;height:26px}#crew.many .chip span{flex:1;font-size:13px;line-height:1.15}#crew.many .chip small{font-size:11px;line-height:1.2}
  body.menu #app{height:100dvh;margin:0;margin-left:max(2vw,calc(50vw - 520px));width:min(48vw,520px);grid-template-columns:minmax(0,1fr)}
@@ -275,14 +266,14 @@ body.menu #modal{background:none;top:40vh;top:40dvh;padding-top:0;align-items:fl
 @media(min-width:560px) and (max-height:520px){
  :root{--piph:34px;--pb:38px}
  #app{max-width:none;gap:4px;padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"top meters" "board crew" "board info" "board dock" "board atp" "board power"}
- #build{display:none}.co{height:clamp(42px,calc((100% - 12px)/4),68px);padding:1px 5px 3px}.co b{font-size:15px}.co span,.co small{font-size:11.5px;letter-spacing:-.2px}.top{height:40px}.hb{height:40px}.db{height:44px}#info{height:auto;min-height:0;font-size:12px}
+ #build{display:none}.co{height:clamp(42px,calc((100% - 12px)/4),68px);padding:1px 5px 3px}.co b{font-size:15px}.co span,.co small{font-size:11.5px;letter-spacing:-.2px}.top{height:40px}.hb{height:40px}.db{height:44px}#msg{height:auto;min-height:30px}#info{font-size:12px}
  #crew.many{grid-auto-flow:column;grid-template-columns:none}#crew.many .chip{flex-direction:column;gap:0;padding:0 1px 5px}#crew.many .chip svg{width:22px;height:22px}#crew.many .chip span{flex:none;font-size:0;line-height:0}#crew.many .chip small{font-size:10.5px;line-height:12px}
  #meters{align-items:center}
  body.menu #app{height:100dvh;margin:0;width:40vw;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"board"}
  body.menu #modal{top:0;left:40vw;align-items:center;padding:8px}
 }
-@media(min-width:560px) and (max-height:345px){:root{--piph:18px;--pb:34px}.pcn{font-size:10.5px;letter-spacing:-.4px}.co b{font-size:14px}.co span,.co small{font-size:11px;letter-spacing:-.3px}.stt{height:13px;line-height:13px}.pcm{gap:2px}#info{font-size:11.5px;line-height:1.15}}
-@media(min-width:600px) and (max-aspect-ratio:1/1){:root{--piph:70px;--pb:48px}#app{max-width:700px;gap:8px;padding:12px}.pcn{font-size:14px}.chip{height:54px}.db{height:58px;font-size:18px}.db small{font-size:13px}#info{font-size:15px;height:42px}}
+@media(min-width:560px) and (max-height:345px){.co u{display:none}#app{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.chip small{font-size:10px;letter-spacing:-.3px}:root{--piph:18px;--pb:34px}.pcn{font-size:10px;letter-spacing:-.6px}.stt{font-size:10px!important;letter-spacing:-.6px}.co b{font-size:14px}.co span,.co small{font-size:11px;letter-spacing:-.3px}.stt{height:13px;line-height:13px}.pcm{gap:2px}#info{font-size:11.5px;line-height:1.15}}
+@media(min-width:600px) and (max-aspect-ratio:1/1){:root{--piph:70px;--pb:48px}#app{max-width:700px;gap:8px;padding:12px}.pcn{font-size:14px}.chip{height:54px}.db{height:58px;font-size:18px}.db small{font-size:13px}#msg{height:46px}#info{font-size:16px}}
 @media(max-height:620px) and (max-width:559px){body.menu #app{height:30dvh}body.menu #modal{top:30dvh}#mcard{padding:12px}#mcard p{font-size:14px}.choice{margin:5px 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body.menu #modal.cover{inset:0;background:#000c;align-items:center;justify-content:center;padding:10px}
@@ -292,7 +283,7 @@ body.menu #modal.cover{inset:0;background:#000c;align-items:center;justify-conte
 <body>
 <div id="app">
   <header class="top">
-    <div id="stat"><div class="st1"><span id="dayTxt"></span><span id="nutTxt"></span></div><div class="st2"><span id="crisis"></span><span id="crisisT"></span></div><div id="prog"><i id="progI"></i></div></div>
+    <div id="stat"><div class="st1"><span id="dayTxt"></span><span id="nutTxt"></span></div><div class="st2"><span id="crisis"></span><span id="crisisT"></span><b id="paused">Paused</b></div><div id="prog"><i id="progI"></i></div></div>
     <button class="hb n" id="speedBtn" aria-label="Game speed"></button><button class="hb" id="menuBtn" aria-label="Menu"><svg class="ic" viewBox="0 0 16 16"><path d="M1 2H15V5H1ZM1 6.500H15V9.500H1ZM1 11H15V14H1Z" fill="currentColor"/></svg></button>
   </header>
   <div id="meters"></div>
@@ -304,23 +295,23 @@ body.menu #modal.cover{inset:0;background:#000c;align-items:center;justify-conte
   <path id="sil-lungs" d="M128 182C112 195 106 225 110 250C118 258 150 258 160 248L162 200C160 186 145 178 128 182ZM232 182C248 195 254 225 250 250C242 258 210 258 200 248L198 200C200 186 215 178 232 182Z"/>
   <path id="sil-heart" d="M172 248C150 232 150 208 163 204C169 202 172 207 174 211C177 205 184 201 190 205C200 213 193 233 172 248Z"/>
   <path id="sil-liver" d="M102 262C120 254 175 254 190 262C188 275 160 292 120 292C105 290 98 275 102 262Z"/>
-  <path id="sil-immune" d="M252 248C262 244 270 254 268 268C266 280 256 284 250 278C246 272 250 262 252 248Z"/>
+  <path id="sil-immune" d="M247 243C261 237 272 251 270 271C267 287 253 293 244 285C239 276 244 262 247 243Z"/>
   <path id="sil-gut" d="M200 262C215 252 244 256 247 272C248 284 240 292 228 296C240 296 250 300 251 304C256 322 246 340 220 344C190 348 150 348 128 342C108 336 104 316 112 300C130 293 170 292 200 296C196 290 196 284 204 280C209 276 202 270 200 262Z"/>
-  <path id="sil-muscle" d="M118 408C114 420 116 440 124 448L146 448C152 438 154 420 150 408ZM242 408C246 420 244 440 236 448L214 448C208 438 206 420 210 408Z"/>
+  <path id="sil-muscle" d="M111 385C106 404 112 434 121 448L148 448C155 434 162 404 157 385C145 380 123 380 111 385ZM249 385C254 404 248 434 239 448L212 448C205 434 198 404 203 385C215 380 237 380 249 385Z"/>
   <path id="sil-skin" d="M96 172C70 178 58 214 54 252C50 288 48 318 50 336L70 338C70 318 74 290 80 262C84 240 88 220 94 206ZM264 172C290 178 302 214 306 252C310 288 312 318 310 336L290 338C290 318 286 290 280 262C276 240 272 220 266 206Z"/>
 </defs>
 <g stroke="#3b1d16" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M112 398L156 398C158 420 154 440 150 452L118 452C112 440 108 420 112 398Z" fill="#f2b896"/>
-  <path d="M248 398L204 398C202 420 206 440 210 452L242 452C248 440 252 420 248 398Z" fill="#f2b896"/>
+  <path d="M104 372L164 372C166 404 158 436 152 452L117 452C108 436 100 404 104 372Z" fill="#f2b896"/>
+  <path d="M256 372L196 372C194 404 202 436 208 452L243 452C252 436 260 404 256 372Z" fill="#f2b896"/>
   <rect x="115" y="444" width="38" height="14" rx="3" fill="#f4f1ea"/><rect x="207" y="444" width="38" height="14" rx="3" fill="#f4f1ea"/>
   <path d="M117 449H151M209 449H243" stroke="#3b6fb6" stroke-width="2"/>
   <rect x="106" y="457" width="52" height="13" rx="6" fill="#5b3a26"/><rect x="202" y="457" width="52" height="13" rx="6" fill="#5b3a26"/>
   <g id="art-muscle">
     <use href="#sil-muscle" fill="#c8323c" stroke="#b86a50" stroke-width="3"/>
-    <path d="M126 412C122 425 124 438 130 446M134 410C131 425 133 438 137 447M142 410C141 425 142 438 144 446M234 412C238 425 236 438 230 446M226 410C229 425 227 438 223 447M218 410C219 425 218 438 216 446" stroke="#8e1d26" stroke-width="1.6" fill="none"/>
+    <path d="M121 390C117 408 121 432 129 446M134 388C131 408 133 432 136 447M147 390C149 408 147 432 143 446M239 390C243 408 239 432 231 446M226 388C229 408 227 432 224 447M213 390C211 408 213 432 217 446" stroke="#8e1d26" stroke-width="1.8" fill="none"/>
   </g>
-  <path d="M86 342L274 342L262 404L196 404L180 376L164 404L98 404Z" fill="#b39b6b"/>
-  <rect x="102" y="370" width="26" height="20" rx="2" fill="#a68c5c"/><rect x="232" y="370" width="26" height="20" rx="2" fill="#a68c5c"/>
+  <path d="M86 342L274 342L265 384L197 384L180 370L163 384L95 384Z" fill="#b39b6b"/>
+  <rect x="100" y="362" width="24" height="15" rx="2" fill="#a68c5c"/><rect x="236" y="362" width="24" height="15" rx="2" fill="#a68c5c"/>
   <path d="M110 160C140 150 220 150 250 160C272 166 280 190 282 215C300 260 302 320 280 352C262 374 98 374 80 352C58 320 60 260 78 215C80 190 88 166 110 160Z" fill="#f2b896"/>
   <path d="M84 300C86 330 96 350 110 360" stroke="#d99a76" stroke-width="2" fill="none"/>
   <path d="M174 358Q180 364 186 358" fill="none"/>
@@ -391,26 +382,25 @@ body.menu #modal.cover{inset:0;background:#000c;align-items:center;justify-conte
   <ellipse class="hit" data-k="heart" cx="174" cy="226" rx="25" ry="28"/>
   <rect class="hit" data-k="liver" x="96" y="256" width="96" height="38"/>
   <rect class="hit" data-k="gut" x="192" y="256" width="52" height="40"/><rect class="hit" data-k="gut" x="104" y="294" width="152" height="58"/>
-  <circle class="hit" data-k="immune" cx="259" cy="264" r="19"/>
-  <rect class="hit" data-k="muscle" x="104" y="398" width="58" height="64"/><rect class="hit" data-k="muscle" x="198" y="398" width="58" height="64"/>
+  <circle class="hit" data-k="immune" cx="257" cy="265" r="23"/>
+  <rect class="hit" data-k="muscle" x="98" y="378" width="70" height="84"/><rect class="hit" data-k="muscle" x="192" y="378" width="70" height="84"/>
 </g>
 </svg>
     <div id="vig"></div>
     <div id="coL" class="cos"></div><div id="coR" class="cos"></div>
     <div id="banner"></div>
-    <div id="feed"><div id="paused">Paused</div><div id="alert" role="alert"></div><div id="toast" role="status"></div></div>
-  </div>
+      </div>
   <section id="build" aria-label="This run"><div class="day-track" id="daytrack"></div><div id="buildInfo"></div><div id="log"></div></section>
   <div id="crew" role="group" aria-label="Cells"></div>
   <div id="coach" role="alertdialog" aria-label="Tip"></div>
-  <div id="info"></div>
+  <div id="msg"><div id="info" role="status"></div><div id="atpTxt"></div></div>
   <div id="dock" role="group" aria-label="Actions">
     <button class="db" id="pauseBtn"></button>
     <button class="db" id="abilityBtn"><i class="fill" id="abF"></i><span id="abT"></span><small id="abS"></small><kbd>A</kbd></button>
     <button class="db" id="boost"><i class="fill" id="suF"></i><span>Surge</span><small id="suS"></small><kbd>S</kbd></button>
     <button class="db" id="patch"><span>Patch</span><small id="paS"></small><kbd>P</kbd></button>
   </div>
-  <div id="atp"><div id="atpbar"></div><span id="atpTxt"></span></div>
+  <div id="atp"><div id="atpbar"></div></div>
   <div id="power" role="group" aria-label="Organ power"></div>
 </div>
 <div id="modal" class="hidden"><div id="mcard" role="dialog" aria-modal="true" aria-label="Fatally Terrible Lifestyle" tabindex="-1"></div></div>
@@ -431,6 +421,8 @@ const ORG={
  brain:{n:'Brain',s:'Brain'},lungs:{n:'Lungs',s:'Lungs'},heart:{n:'Heart',s:'Heart'},liver:{n:'Liver',s:'Liver'},
  immune:{n:'Spleen',s:'Spleen'},gut:{n:'Gut',s:'Gut'},muscle:{n:'Muscles',s:'Muscle'},skin:{n:'Skin',s:'Skin'},
 };
+// What each organ is for, in plain words. Used by the message row, the night shop and How to play.
+const ROLE={heart:'moves your cells. If it stops, Gary dies',lungs:'make oxygen',brain:'dodges hits',immune:'hurts every germ, everywhere',liver:'clears toxins',gut:'earns nutrients',muscle:'soften every hit',skin:'blocks germs from cuts'};
 const EFFECT={
  heart:()=>`cells cross the body in ${f1(travelTime())}s${S.organs.heart.pow?'':' · ARREST: Gary is dying'}`,
  lungs:()=>{const r=ep('lungs')*1.6-2.4;return `oxygen ${r>=0?'+':''}${f1(r)}/s (2 bars to hold steady)`;},
@@ -441,8 +433,8 @@ const EFFECT={
  muscle:()=>`absorbs ${Math.round(ep('muscle')*8)}% of all trauma`,
  skin:()=>`blocks ${Math.round(Math.min(.75,ep('skin')*.15)*100)}% of germs entering cuts`,
 };
-const CEN={brain:[180,46],lungs:[132,222],heart:[174,224],liver:[142,272],immune:[259,264],gut:[190,316],muscle:[134,428],skin:[62,282]};
-const ANC={brain:{c:[180,62],g:[180,38]},lungs:{c:[132,246],g:[230,222]},heart:{c:[174,250],g:[174,222]},liver:{c:[155,284],g:[130,268]},immune:{c:[255,294],g:[259,262]},gut:{c:[160,338],g:[205,314]},muscle:{c:[134,438],g:[226,426]},skin:{c:[62,250],g:[298,262],v:1}};
+const CEN={brain:[180,46],lungs:[132,222],heart:[174,224],liver:[142,272],immune:[259,264],gut:[190,316],muscle:[134,412],skin:[62,282]};
+const ANC={brain:{c:[180,62],g:[180,38]},lungs:{c:[132,246],g:[230,222]},heart:{c:[174,250],g:[174,222]},liver:{c:[155,284],g:[130,268]},immune:{c:[255,294],g:[259,262]},gut:{c:[160,338],g:[205,314]},muscle:{c:[134,428],g:[226,410]},skin:{c:[62,250],g:[298,262],v:1}};
 const CL=[[0,0],[16,-7],[-16,-7],[10,12],[-10,12]],CLV=[[0,0],[0,18],[0,-18],[0,36],[0,-36]];
 const CELLS={
  macro:{n:'Macrophage',hp:100,atk:10,rep:.6,cost:25,d:'eats germs, repairs slowly'},
@@ -692,7 +684,7 @@ function power(k,d){
  else if(o.pow<was)sfx('powerDown',o.pow);
  else if(d>0){
   if(was>=usable(k))nope(broken(k)?`${ORG[k].n} has no working bars left to power. Repair it.`:`${ORG[k].n} is at full power.`);
-  else{nope('No free ATP. Take power from another organ first.');const a=$('#atp');a.classList.remove('deny');void a.offsetWidth;a.classList.add('deny');}
+  else{nope('No free ATP. Take power from another organ first.');const a=$('#msg');a.classList.remove('deny');void a.offsetWidth;a.classList.add('deny');}
  }
 }
 function sendTo(k){
@@ -846,10 +838,10 @@ function banner(t,sub,c=''){const b=$('#banner');clearTimeout(bannerT);b.innerHT
 const chipEls=new Map(),CO={};
 // Organ cards. Two sit beside Gary's head and two beside his legs on each side, so they never cover his arms.
 const CARDS={coL:['lungs','skin','liver','gut'],coR:['brain','heart','immune','muscle']};
-const PIN={lungs:[120,205],skin:[72,212],liver:[112,274],gut:[126,322],brain:[224,48],heart:[188,216],immune:[264,262],muscle:[242,424]};
+const PIN={lungs:[120,205],skin:[72,212],liver:[112,274],gut:[126,322],brain:[224,48],heart:[188,216],immune:[264,262],muscle:[240,402]};
 // The first day only shows the organs it uses.
 const cardShown=k=>has('power')||['gut','lungs','heart'].includes(k);
-function buildCards(){for(const side in CARDS)for(const k of CARDS[side]){const e=el(`<button class="co" data-k="${k}"><b>${ORG[k].n}</b><span></span><small></small><i class="cb"></i><i class="tm"></i></button>`);$('#'+side).append(e);CO[k]={e,st:e.children[1],tip:e.children[2],bars:e.children[3],tm:e.children[4]};}}
+function buildCards(){for(const side in CARDS)for(const k of CARDS[side]){const e=el(`<button class="co" data-k="${k}"><b>${ORG[k].n}</b><span></span><small></small><i class="cb"></i><i class="tm"></i><em></em></button>`);$('#'+side).append(e);CO[k]={e,st:e.children[1],tip:e.children[2],bars:e.children[3],tm:e.children[4],gm:e.children[5]};}}
 // What's happening to an organ, and the one thing that would help. Returns [class, state, advice, already handled].
 function organNeed(k){
  const ps=S.pend.filter(p=>p.room===k),bs=bugsAt(k),g=S.organs[k],here=crewAt(k).length,coming=S.crew.filter(c=>c.dest===k).map(c=>travelTime()-c.mv);
@@ -862,18 +854,19 @@ function organNeed(k){
  if(bs.length)return ['in',bs.length+(bs.length>1?' germs':' germ'),...team(bs.length,99,'✓ fighting')];
  const br=broken(k),f=fixRate(k);
  if(S.phase==='crisis'&&f>0&&g.hurt>.05)return ['fix',`Fixing, ${Math.ceil(g.hurt/f)}s`,'',1];
- if(br||g.hurt>.3)return ['brk',br?`${br} bar${br>1?'s':''} broken`:'Damaged',...cell(99,'')];
+ if(br||g.hurt>.3)return ['brk',br?`${br} broken`:'Damaged',...cell(99,'')];
  return ['','','',1];
 }
 let pt={};
 function renderCards(){
  const moving=!S.lesson&&S.crew.find(c=>c.id===S.sel);
  for(const k of KEYS){const x=CO[k],g=S.organs[k],[c,st,tip,ok]=organNeed(k),p=S.pend.filter(p=>p.room===k).sort((a,b)=>a.t-b.t)[0],here=moving&&moving.loc===k&&!moving.dest;
+  const inside=bugsAt(k).length;setH(x.gm,inside&&c!=='in'?`${inside}<u> in</u>`:''); // germs already inside stay on show while something else is on its way
   x.c=c;cls(x.e,`co ${c}${S.sel&&(!S.lesson||pt.co===k)?' tgt':S.selOrg===k?' sel':''}${pt.co===k?' point':pt.room===k?' about':''}${cardShown(k)?'':' away'}`);
   setH(x.st,st);setH(x.tip,moving&&!c?(here?'already here':`send, ${f1(travelTime())}s`):tip);cls(x.tip,ok&&!moving?'ok':'');
   const u=usable(k);setH(x.bars,tip&&st||moving&&!c?'':Array.from({length:g.lvl},(_,i)=>`<i class="${i>=u?'x':i<g.pow||!has('power')?'on':''}"></i>`).join(''));css(x.bars,'display',tip&&st||moving&&!c?'none':'flex');
   css(x.tm,'transform',`scaleX(${p?clamp(p.t/p.tmax,0,1).toFixed(3):0})`);
-  const label=`${S.sel?'Send cell to ':''}${ORG[k].n}${st?`, ${st}`:''}${tip?`, ${tip.replace('✓ ','')}`:''}`;if(x.l!==label){x.e.setAttribute('aria-label',label);x.l=label;}
+  const label=`${S.sel?'Send cell to ':''}${ORG[k].n}${inside?`, ${inside} germs inside`:''}${st?`, ${st}`:''}${tip?`, ${tip.replace('✓ ','')}`:''}`;if(x.l!==label){x.e.setAttribute('aria-label',label);x.l=label;}
  }
 }
 function renderCrew(){
@@ -897,7 +890,7 @@ const fixRate=k=>S.organs[k].hurt>0&&!bugsAt(k).length?crewAt(k).reduce((a,c)=>a
 // The one word each organ shows above its bars: the most urgent thing first.
 function organStatus(k,ps,bs,br){
  if(ps.length){const p=ps.reduce((a,b)=>b.t<a.t?b:a),n=Math.ceil(p.t);return p.kind==='bug'?['bug','germ '+n]:guardReady(p)?['guard','guard '+n]:['hit','hit '+n];}
- if(bs.length)return ['in',bs.length+(bs.length>1?' germs':' germ')];
+ if(bs.length)return ['in','germs'];
  if(S.phase==='crisis'&&fixRate(k)>0&&S.organs[k].hurt>.05)return ['fix','fixing'];
  return br?['brk','broken']:S.organs[k].hurt>.3?['brk','hurt']:['',''];
 }
@@ -909,9 +902,18 @@ function damageText(k){
 function infoLine(){
  if(S.lesson)return ['',''];
  if(S.sel){const c=S.crew.find(x=>x.id===S.sel);if(c)return ['cell',`<span><b>${c.name} the ${CELLS[c.k].n}</b>, ${Math.ceil(c.hp)}/${CELLS[c.k].hp} hp, ${CELLS[c.k].d}. Tap an organ to send them.</span>`];}
- if(S.selOrg){const k=S.selOrg,g=S.organs[k],d=damageText(k);if(!has('power'))return d?['organ',`<span><b>${ORG[k].n}</b>: ${d}</span>`]:['',''];return ['organ',`<span><b>${ORG[k].n}</b>: ${d||(g.pow?`takes ${Math.round(dmgMul(k)*100)}% damage, `:'no power, takes full damage, ')}${d?'':EFFECT[k]()+'.'}</span>`];}
+ if(S.selOrg){const k=S.selOrg,g=S.organs[k],d=damageText(k);if(!has('power'))return d?['organ',`<span><b>${ORG[k].n}</b>: ${d}</span>`]:['',''];return ['organ',`<span><b>${ORG[k].n}</b>: ${d||`${ROLE[k]}. Now ${EFFECT[k]()}. ${g.pow?`Takes ${Math.round(dmgMul(k)*100)}% damage.`:'No power, so full damage.'}`}</span>`];}
  if(S.phase==='crisis'&&S.t>=S.crisis.dur&&S.bugs.length)return ['',`<span>The worst is over. Clear the last ${S.bugs.length===1?'germ':S.bugs.length+' germs'} to end the day.</span>`];
  return ['',''];
+}
+// One message at a time: danger first, then what just happened, then whatever is selected, then the latest event.
+function message(){
+ if(S.lesson)return ['',''];
+ const a=alertText();if(a)return ['alert',a];
+ if(S.toastT>0&&S.toast)return ['toast',S.toast];
+ const i=infoLine();if(i[1])return i;
+ if(S.guided&&S.day===1)return ['','Last until the timer ends and you win.'];
+ return ['',S.phase==='crisis'&&feed[0]||''];
 }
 function alertText(){
  if(S.phase!=='crisis'||S.over)return '';
@@ -933,8 +935,7 @@ function renderHud(){
  setMeter('o2',S.o2,100,'#6ad1ff',Math.round(S.o2)+'%',S.o2<25);
  setMeter('tox',S.tox,100,S.tox>50?'#ff9a3c':'#c2ff3b',Math.round(S.tox)+'%',S.tox>50);
  renderCards();renderCrew();
- const [ik,it]=infoLine();$('#app').classList.toggle('talk',!!it);$('#app').classList.toggle('shout',!!alertText()||S.toastT>0&&!!S.toast);cls($('#info'),ik);setH($('#info'),it);
- setH($('#alert'),alertText());setH($('#toast'),S.toastT>0&&S.toast?S.toast:'');
+ const [ik,it]=message();cls($('#info'),ik);setH($('#info'),it);A.classList.toggle('halt',S.paused&&cr&&!S.modal&&!S.lesson);
  cls($('#board'),(S.paused&&cr&&!S.modal?'paused':'')+(S.over&&S.vit<=0?' dead':''));
  // dock
  const go=cr&&S.paused;setH($('#pauseBtn'),`<span>${ic(go?'play':'pause')} ${go?'Go':'Pause'}</span><kbd>Space</kbd>`);cls($('#pauseBtn'),'db'+(go?' go':''));
@@ -945,7 +946,7 @@ function renderHud(){
  const can=S.selOrg&&S.organs[S.selOrg].hurt>0;setH($('#paS'),S.patchUsed?'spent':can?`fix ${ORG[S.selOrg].s.toLowerCase()}`:S.selOrg?'no damage':'pick organ');cls($('#patch'),'db'+(S.patchUsed||!can?' no':'')+(pt.dock==='patch'?' point':''));
  // reactor
  const free=freeATP();setH($('#atpbar'),Array.from({length:S.atp},(_,i)=>`<i class="${i>=S.atp-free?'free':''}"></i>`).join(''));
- setH($('#atpTxt'),`${ic('atp')} ${free} of ${S.atp} ATP free`);cls($('#atpTxt'),free>0?'some':'');
+ setH($('#atpTxt'),`${ic('atp')}<b>${free}</b><span>of ${S.atp} free</span>`);cls($('#atpTxt'),free>0?'some':'');
  for(const k of KEYS){const g=S.organs[k],x=P[k],br=broken(k),u=g.lvl-br,bs=bugsAt(k),ps=S.pend.filter(p=>p.room===k),frac=g.hurt-br;
   let h='';
   for(let i=0;i<g.lvl;i++){
@@ -987,7 +988,7 @@ function measure(){
  $('#app').classList.toggle('tight',h<262);$('#app').classList.toggle('mini',h<182);
  const z=Math.min(w/360,h/vb[3]),ox=(w-360*z)/2,oy=(h-vb[3]*z)/2,edge=ox+46*z-5; // edge: where his arm starts
  Q=clamp(1/z,1,1.6);
- const cw=Math.round(clamp(edge-5,w<330?86:w>440?112:92,w>600?150:124)),cx=Math.max(5,Math.round(edge-cw)),st=$('#app').style;st.setProperty('--cw',cw+'px');st.setProperty('--cx',cx+'px');
+ const cw=Math.round(clamp(edge-5,h<300&&w<400?78:w<330?86:w>440?112:92,w>600?150:124)),cx=Math.max(5,Math.round(edge-cw)),st=$('#app').style;st.setProperty('--cw',cw+'px');st.setProperty('--cx',cx+'px');
  for(const side in CARDS)for(const k of CARDS[side]){const e=CO[k]?.e;if(!e)return;const L=side==='coL';ANCH[k]=[((L?cx+cw:w-cx-cw)-ox)/z,(5+e.offsetTop+e.offsetHeight/2-oy)/z+vb[1]];}
 }
 addEventListener('resize',measure);if(window.ResizeObserver)new ResizeObserver(measure).observe(svg);
@@ -1170,6 +1171,7 @@ function intro(){
  <li><b>Surge and Patch</b> work once per crisis. Surge adds 2 ATP for 8 seconds. Patch repairs 1 bar of the organ you tapped.</li>
  <li><b>Don't let these run out:</b> vitality, oxygen (lungs) and toxins (liver, keep them under 50%). A heart with no power is cardiac arrest.</li>
  <li><b>Every crisis starts paused.</b> You can pause and give orders whenever you like. The speed button also has a ½× setting.</li></ul>
+ <h3>What each organ does</h3><ul class="rules">${KEYS.map(k=>`<li><b>${ORG[k].n}</b>: ${ROLE[k]}.</li>`).join('')}</ul>
  <div class="legend">${Object.keys(CELLS).map(k=>`<span>${mini(k)}<span><b>${CELLS[k].n}</b><br>${ABILITIES[k][0]}: ${ABILITIES[k][2]}</span></span>`).join('')}${Object.keys(BUGS).map(k=>`<span>${gmini(k)}${BUGS[k].n}</span>`).join('')}</div>
  ${keys?'<p class="s dim">Keyboard: Space pauses. 1 to 8 pick an organ, + and − change its power. C picks the next cell, A uses its skill, S is Surge, P is Patch, F is speed, M is sound, Esc opens the menu.</p>':''}
  ${btn('helpBack','Back','','go')}`,{menu:helpFrom==='menu',cover:true});
@@ -1271,7 +1273,7 @@ function shop(o={}){
  <div class="sbody"><p class="s dim" style="margin-top:8px">${S.nightLines.join(' ')}</p>${S.guided&&NEW_TONIGHT[n]?`<div class="newbox"><b>New tonight</b>${NEW_TONIGHT[n]}</div>`:''}
  ${pending.length?`<div class="bonus"><h3>Pick one bonus</h3>${pending.map(k=>`<button class="choice" data-act="relic" data-arg="${k}"><span><b>${RELICS[k].name}</b><small>${RELICS[k].desc}</small></span></button>`).join('')}</div>`:''}
  <h3>Body</h3><div class="g2">${n<3?'':item('atp','<span>Mitochondria<small>+1 ATP</small></span>',mcost,S.atp<20)}${item('veg','<span>A vegetable<small>+6 vitality</small></span>',12,S.vit<S.vmax)}${item('fix','<span>Urgent care<small>Heals every organ</small></span>',20,KEYS.some(k=>S.organs[k].hurt>0),'wide')}</div>
- ${n<3?'':`<h3>Upgrade organs</h3><p class="s dim">Each level adds a power bar and can unlock choices.</p><div class="g2">${KEYS.map(k=>{const g=S.organs[k],up=g.lvl<MAXLVL;return item('up:'+k,`<span>${ORG[k].n} ${up?`${g.lvl} to ${g.lvl+1}`:g.lvl}${lvBar(g.lvl,up)}</span>`,g.lvl*12,up);}).join('')}</div>`}
+ ${n<3?'':`<h3>Upgrade organs</h3><p class="s dim">Each level adds a power bar and can unlock choices.</p><div class="g2">${KEYS.map(k=>{const g=S.organs[k],up=g.lvl<MAXLVL;return item('up:'+k,`<span>${ORG[k].n} ${up?`${g.lvl} to ${g.lvl+1}`:g.lvl}<small>${ROLE[k].split('.')[0]}</small>${lvBar(g.lvl,up)}</span>`,g.lvl*12,up);}).join('')}</div>`}
  ${spec.length?`<h3>Specialize, free</h3><p class="s dim">One permanent choice for each organ at level 3 or higher.</p>${spec.map(k=>{const alt=k==='heart'?['swift','35% faster cells']:k==='brain'?['foresight','+1s warning']:['armor','22% less damage'];return `<div class="spec"><b>${ORG[k].n}</b><button class="pick" data-act="perk" data-arg="${k}:output">Overdrive<small>+0.65 power</small></button><button class="pick" data-act="perk" data-arg="${k}:${alt[0]}">${perkName(k,alt[0])}<small>${alt[1]}</small></button></div>`;}).join('')}`:''}
  <h3>Recruit cells</h3><div class="g2 cells">${Object.keys(CELLS).filter(k=>n>=4||k==='macro'||k==='platelet').map(k=>item('rec:'+k,`${mini(k)}<span>${CELLS[k].n}<small>${CELLS[k].d}</small></span>`,CELLS[k].cost,S.crew.length<8)).join('')}</div>
  ${S.relics?.length?`<p class="s dim" style="margin-top:12px">Bonuses you have: ${S.relics.map(k=>RELICS[k].name).join(', ')}.</p>`:''}</div>

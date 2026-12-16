@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 let pw;try{pw=require('playwright');}catch{console.error('Install Playwright first: npm i -D playwright && npx playwright install');process.exit(1);}
 const ROOT=process.env.GAME_ROOT||path.join(__dirname,'..');
-const HOOK=`window.__g={get S(){return S},set S(v){S=v},get record(){return record},set record(v){record=v},PACE,LESSONS,UNLOCK,GUIDE_EVENTS,has,endLesson:()=>endLesson(),nextMove,organNeed,PACE,ACT,EVENTS,BOSS,KEYS,ORG,CELLS,BUGS,RELICS,VARIANTS,tick:d=>tick(d),setPow,organTap,saveRun,night:()=>night(),win:()=>win(),gameOver:()=>gameOver(),fire:g=>fire(g),resolve:p=>resolve(p),ep,dmgMul,usable,broken,freeATP,travelTime,bugsAt,crewAt,menu,SFX,useAudio:c=>{AC=c;master=makeBus(c);},hitDamage,guardReady,spawnBug,addCrew,closeModal,hurt,repair,warningTime};`;
+const HOOK=`window.__g={get S(){return S},set S(v){S=v},get record(){return record},set record(v){record=v},CEN,ANC,CL,CLV,PACE,LESSONS,UNLOCK,GUIDE_EVENTS,has,endLesson:()=>endLesson(),nextMove,organNeed,PACE,ACT,EVENTS,BOSS,KEYS,ORG,CELLS,BUGS,RELICS,VARIANTS,tick:d=>tick(d),setPow,organTap,saveRun,night:()=>night(),win:()=>win(),gameOver:()=>gameOver(),fire:g=>fire(g),resolve:p=>resolve(p),ep,dmgMul,usable,broken,freeATP,travelTime,bugsAt,crewAt,menu,SFX,useAudio:c=>{AC=c;master=makeBus(c);},hitDamage,guardReady,spawnBug,addCrew,closeModal,hurt,repair,warningTime};`;
 const ANCHOR='buildBoard();buildHud();newGame();';
 const TYPES={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png'};
 async function serve(ctx,{hook=true,seed,tips=false}={}){

@@ -63,6 +63,35 @@ A first-time player gave up during the first fight. There was too much at once, 
 
 **Results:** bots that only follow the highlights, or play at human speed, reach day 5 every time with 4 or 5 cells. Playing on at human speed they win about 90% of runs, against 59% for a normal Classic run. Bots can't tell us whether the lessons are clear to a person, so watch a new player without helping.
 
+## Third playtest: the muscles were hidden (Dec 15, 2026)
+Matt played without knowing the muscles existed. The message box sat on Gary's legs and covered 94 to 100% of them, and any germs in them, on normal phones. Across 11 screen sizes the new check found 54 visibility problems. It now finds none.
+
+- **Messages have their own row (`#msg`)** between Gary and the cells. `message()` picks one: danger, then what just happened, then the selection, then the latest event. **Never put text on top of Gary.**
+- **Art:** shorter shorts so the whole leg muscle shows, and a spleen 40% larger. Both were edited in the original paths.
+- **Cards** always count germs already inside (`2 in`), even when a hit is on its way. Before, the hit replaced the germs.
+- **`ROLE`** says what each organ does in plain words. It appears when you pick an organ, in the night shop and in How to play.
+- **`tests/visible.js`** checks every organ, its germs and all text on 11 screen sizes in six states (running, paused, organ picked, cell picked, message showing, alert showing). Run it after any layout or art change.
+
+### Which organs matter
+Classic Gary, human-speed bot, 200 runs each. One organ is never powered for the whole run. Baseline is 60%. Differences under about 10 points could be chance.
+
+| Organ never powered | Wins | Threats across all 18 events (hits / germs) |
+|---|---|---|
+| Heart | 0% | 4 / 0 |
+| Lungs | 7% | 5 / 10 |
+| Brain | 31% | 12 / 1 |
+| Liver | 35% | 0 / 0, but about 38 toxin doses |
+| Skin | 36% | 22 / 11 |
+| Muscles | 38% | 16 / 4 |
+| Spleen | 42% | 0 / 0 |
+| Gut | 52% | 7 / 18 |
+
+**No organ should be cut.** Two need work:
+- **Nothing ever attacks the spleen.** It only needs power, never defending. Suggest a later event that targets it.
+- **Powering the gut barely matters,** though germs attack it most. Nutrients may be too slow to feel. Suggest faster digestion or a second benefit.
+
+Other systems, added to the same bot (60% without them): skills 63%, Surge 64%, Patch 59%, all three 71%. Alone each is within chance, but together they help. **Patch is the weakest:** cells now repair 2.5x faster, so one instant bar is worth little. Suggest 2 bars, or also clearing one germ.
+
 ## Mechanics on this branch (ChatGPT; pacing since changed, see above)
 - Four active cell abilities with simulation-time cooldowns.
 - Five starting Garys. Midlife Crisis unlocks after a win.
@@ -117,8 +146,9 @@ Still one file. The `originalX` override layers are merged into single functions
 ## Tests
 ```
 npm i --no-save playwright && npx playwright install chromium
-node tests/smoke.js        # 177 checks, about a minute (OLD_REF=origin/main adds the upgrade check)
-node tests/balance.js 60   # win rates and the digest
+node tests/smoke.js        # 181 checks, about a minute (OLD_REF=origin/main adds the upgrade check)
+node tests/visible.js      # is every organ, germ and label visible on every screen size
+node tests/balance.js 60   # win rates and the digest (NEGLECT=gut or USE=skill,patch,surge to test one system)
 ```
 `smoke.js` covers real taps from menu to day 2, every choice in every event, abilities, variants, bonuses, specializations, save and resume, the whole learning run, endings, keyboard, 12 screen sizes, sound levels, offline play and the upgrade from an older version. Without `OLD_REF` it runs one check fewer. `V=1` lists every check.
 
@@ -130,7 +160,7 @@ If you change a rule on purpose, the digest will change. Record the new one here
 - **Human difficulty.** The win rates below come from bots.
 
 ### Known limits
-- At 320px wide (first iPhone SE), power buttons are 32px wide. At 360px and up they are at least 37px.
+- At 320px wide (first iPhone SE) power buttons are 32px wide, and on that size of phone held sideways (667x331) they are 31px. At 360px and up in portrait they are at least 37px.
 - Players on the current `main` release may need two or three loads to see a new version, because its old service worker serves the cached copy first.
 
 ## Balance findings for ChatGPT

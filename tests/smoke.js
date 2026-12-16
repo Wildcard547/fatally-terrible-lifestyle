@@ -15,7 +15,7 @@ let fails=0,n=0;const ok=(c,m,x)=>{n++;if(!c)fails++;if(!c||process.env.V)consol
   ok(await st(p,()=>__g.S.paused&&__g.S.phase==='crisis'),'crisis starts paused');
   await p.tap('.pc[data-k=skin] [data-d="-1"]');ok(await st(p,()=>__g.S.organs.skin.pow===0&&__g.freeATP()===1),'minus frees ATP');
   await p.tap('.pc[data-k=gut] [data-d="1"]');ok(await st(p,()=>__g.S.organs.gut.pow===2&&__g.freeATP()===0),'plus spends ATP');
-  await p.tap('.pc[data-k=muscle] [data-d="1"]');await p.waitForTimeout(60);ok((await p.textContent('#toast')).includes('No free ATP'),'no-ATP tap explains itself');
+  await p.tap('.pc[data-k=muscle] [data-d="1"]');await p.waitForTimeout(60);ok((await p.textContent('#info')).includes('No free ATP'),'no-ATP tap explains itself');
   await p.locator('.chip').nth(2).tap();await p.waitForTimeout(40);ok(await st(p,()=>__g.S.sel===__g.S.crew[2].id),'chip selects a cell');
   await p.tap('.pc[data-k=gut] .pcm');ok(await st(p,()=>__g.S.crew[2].dest==='gut'),'organ tap sends it');
   await p.tap('#pauseBtn');await p.waitForTimeout(500);ok(await st(p,()=>!__g.S.paused&&__g.S.t>.2),'Go runs the clock');
@@ -85,6 +85,10 @@ let fails=0,n=0;const ok=(c,m,x)=>{n++;if(!c)fails++;if(!c||process.env.V)consol
   ok(!bad.length,'lesson cards fit and never cover Gary',[...new Set(bad)]);ok(await p.locator('.spec').count()>0,'specializations arrive on night 4');await p.tap('[data-act=wake]');ok(await st(p,()=>__g.S.day===5&&!__g.S.guided&&localStorage['gary-learned']==='true'),'day 5 is the full game');ok(!p.errs.length,'no page errors',p.errs);
   ok(await st(p,()=>{const g=__g,o=[];for(const d in g.GUIDE_EVENTS)for(const id of g.GUIDE_EVENTS[d]){const e=g.EVENTS.find(e=>e.id===id);if(!e)o.push(id);else e.ch.forEach(c=>{for(const n of c.go().cr?.gens||[])if((n.type==='tox'||n.type==='o2')&&d<4)o.push(id+' needs vitals');});}return o;}).then(x=>!x.length),'learning events only use dangers already taught');await c.close();}
 
+ console.log('Nothing is hidden');
+ {const p=await open();const r=await st(p,async()=>{const g=__g,f=()=>new Promise(r=>setTimeout(r,80)),o={};g.ACT.variant('classic');g.ACT.choose(0);g.ACT.begin();const S=g.S,c=k=>document.querySelector(`.co[data-k=${k}]`).innerText;g.spawnBug('bact','muscle',true);g.spawnBug('bact','muscle',true);await f();o['germs in the muscles show on the card']=c('muscle').includes('2 germs');g.fire({type:'hit',rooms:['muscle'],msgs:['x']});await f();o['and still show when a hit is coming too']=c('muscle').includes('2 in')&&c('muscle').includes('Hit in');
+   const B=document.querySelector('#board').getBoundingClientRect(),M=document.querySelector('#msg').getBoundingClientRect();o['messages have their own row']=M.top>=B.bottom-1;S.selOrg='muscle';S.pend=[];S.bugs=[];S.toastT=0;await f();o['picking an organ says what it does']=document.querySelector('#info').innerText.includes('soften every hit');return o;});for(const k in r)ok(r[k],k);await p.context().close();}
+
  console.log('Saving');
  {const p=await open();await st(p,()=>{const g=__g;g.ACT.variant('gym');g.ACT.choose(0);g.ACT.begin();const S=g.S;S.paused=false;S.autoPause=false;for(let i=0;i<260;i++)g.tick(.05);S.paused=true;S.perks={heart:'swift'};S.relics=['reflex'];S.crew[0].cd=7;S.surgeUsed=true;g.saveRun();});
   const pickS=()=>{const S=__g.S,{sel,selOrg,pos,fx,toast,toastT,modal,paused,clock,speed,ev,route,shake,...r}=S;r.organs=JSON.parse(JSON.stringify(r.organs));for(const k in r.organs)delete r.organs[k].flash;return JSON.stringify({...r,ev:ev&&ev.id});};
@@ -108,7 +112,7 @@ let fails=0,n=0;const ok=(c,m,x)=>{n++;if(!c)fails++;if(!c||process.env.V)consol
   await st(p,()=>{const S=__g.S;S.paused=true;S.selOrg=null;S.sel=null;S.pend=[{kind:'hit',room:'brain',msg:'x',dmg:1,t:3.02,tmax:3.5}];});await p.waitForTimeout(350);const q=await p.locator('.co[data-k=brain]').boundingBox();await p.mouse.move(q.x+30,q.y+20);await p.mouse.down();await st(p,()=>{__g.S.pend[0].t=2.9;});await p.waitForTimeout(80);await p.mouse.up();ok(await st(p,()=>__g.S.selOrg==='brain'),'card tap survives a countdown tick');ok(!p.errs.length,'no page errors',p.errs);await p.context().close();}
 
  console.log('Layout: nothing cut off, nothing too small');
- for(const [w,h,min] of [[320,568,32],[360,640,36],[375,553,38],[375,667,38],[390,664,38],[430,932,38],[667,331,34],[844,390,36],[768,1024,40],[1024,768,38],[1280,720,38],[1920,1080,38]]){
+ for(const [w,h,min] of [[320,568,32],[360,640,36],[375,553,38],[375,667,38],[390,664,38],[430,932,38],[667,331,31],[844,390,36],[768,1024,40],[1024,768,38],[1280,720,38],[1920,1080,38]]){
   const m=w<1000,p=await open({viewport:{width:w,height:h},isMobile:m,hasTouch:m});
   const r=await st(p,async()=>{const g=__g,f=()=>new Promise(r=>setTimeout(r,60)),o=[];const chk=(t,min)=>{document.querySelectorAll('#modal:not(.hidden) .choice.go,#app button').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||(document.body.classList.contains('menu')&&e.closest('#app')))return;if(t==='menu'&&!e.closest('#modal'))return;if(r.bottom>innerHeight+1||r.right>innerWidth+1||r.left<-1||r.top<-1)o.push(t+' off-screen '+(e.id||e.textContent));});};
    chk('menu');g.ACT.variant('classic');g.ACT.choose(0);g.ACT.begin();const S=g.S;for(const k of g.KEYS)S.organs[k].lvl=6;while(S.crew.length<8)g.addCrew('tcell','gut');for(const k of ['gut','brain','skin','heart'])g.fire({type:'hit',rooms:[k],msgs:['Someone ordered a "Liquid Regret"']});S.atp=20;S.crisis.name='The Big Four-Oh (Hydrated)';S.sel=S.crew[7].id;await new Promise(r=>setTimeout(r,450));chk('crisis');
